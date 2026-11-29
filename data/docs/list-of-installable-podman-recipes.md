@@ -97,6 +97,7 @@
 | Prometheus | A monitoring and alerting toolkit with an authenticated web interface, editable scrape configuration and persistent time-series data. | Monitoring, Analytics | `prometheus` |
 | RabbitMQ | A message broker with persistent queues, an authenticated management interface and a direct AMQP listener. | Development, Messaging, Infrastructure | `rabbitmq` |
 | Redmine | A mature project management and issue-tracking platform with projects, wikis, forums, time tracking and Gantt charts. | Project Management, Issue Tracking, Collaboration | `redmine` |
+| Rocket.Chat | Team chat with private channels, direct messages and file sharing. | Chat, Collaboration | `rocketchat` |
 | Ruby | An editable Ruby web application starter with selectable Rack, Sinatra, Roda or Grape stacks, persistent gems and a Puma server. | Development, Web Server | `ruby` |
 | RustDesk Server | A self-hosted RustDesk ID and relay server for remote desktop connections, with a persistent server identity and database. | Remote Access, Networking, Infrastructure | `rustdesk` |
 | SearXNG | A privacy-respecting metasearch engine that searches multiple providers without profiling its users. | Search, Privacy | `searxng` |
