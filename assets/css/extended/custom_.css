@@ -1899,8 +1899,9 @@ html:not(.chocolat-fullscreen).page-index .chocolat-top {
 }
 
 /*
- * Pro-only marker on archive posts. Start.
+ * Shared Pro badges for page titles and inline documentation. Start.
  */
+.badge-pro,
 body:has(.page-edition-marker[data-edition="pro"]) .post-header>.post-title::after {
     content: "pro-only";
     display: inline-block;
@@ -1922,6 +1923,7 @@ body:has(.page-edition-marker[data-edition="pro"]) .post-header>.post-title::aft
     white-space: nowrap;
 }
 
+body.dark .badge-pro,
 body.dark:has(.page-edition-marker[data-edition="pro"]) .post-header>.post-title::after {
     border-color: rgba(141, 176, 235, .24);
     background: linear-gradient(180deg, #7ea3e7 0%, #688ed8 100%);
@@ -1929,5 +1931,5 @@ body.dark:has(.page-edition-marker[data-edition="pro"]) .post-header>.post-title
     color: #112a60;
 }
 /*
- * Pro-only marker on archive posts. End.
+ * Shared Pro badges for page titles and inline documentation. End.
  */
