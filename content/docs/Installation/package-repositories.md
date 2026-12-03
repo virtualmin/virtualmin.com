@@ -1,5 +1,7 @@
 ---
-title: "Troubleshooting Repositories"
+title: "Package Repositories"
+aliases:
+  - /docs/installation/troubleshooting-repositories/
 date: 2026-01-21
 author: "Ilia Ross"
 weight: 2021000
@@ -16,19 +18,19 @@ On Debian and Ubuntu, the Virtualmin 7 repository is configured in `/etc/apt/sou
 
 **Install all available updates from your existing repositories before switching.** On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
 
-Use the Virtualmin command on an existing installation.
+On an existing installation, run the following command. It keeps your configured branch and defaults to `stable` if none is set.
 
 ```text
 sudo virtualmin configure-repos
 ```
 
-If Virtualmin is not installed yet, or the `virtualmin` command is not available, use the repository setup script:
+If the `virtualmin` command is unavailable, use the setup script to configure the [stable repository](https://download.virtualmin.com).
 
 ```text
 curl -fsSL https://download.virtualmin.com/repository | sudo sh -s -- -s -B stable
 ```
 
-The script configures the [Virtualmin production repository](https://download.virtualmin.com). Both methods work with Virtualmin GPL and Pro on all Grade A and some Grade B [operating systems](/docs/os-support/).
+Both methods work on all Grade A and some Grade B [operating systems](/docs/os-support/). The setup script uses the existing Pro license if one is configured. Otherwise, the command above sets up GPL access.
 
 ### Changes in Virtualmin 8
 
@@ -40,35 +42,35 @@ The legacy Virtualmin 7 repository bundled all standard Webmin modules in the `w
 
 On Enterprise Linux, the Virtualmin 8 repository [changed the Webmin module package prefix from `wbm-` to `webmin-`](https://forum.virtualmin.com/t/postgre-settings-missing/136418/4) to match Debian and Ubuntu. For example, DNF replaces `wbm-virtualmin-awstats` with `webmin-virtualmin-awstats` on upgrade. Use the new names in scripts and install commands.
 
-When `virtualmin configure-repos` detects the legacy repository, it automatically installs the available packages for optional Webmin modules that were enabled before the switch. On a new installation, add optional modules as you need them.
+When setup detects the legacy repository, it checks which optional modules Webmin recognizes as installed and automatically installs their packages from the new repository. On a new installation, add optional modules as you need them.
 
 To install all Webmin cluster modules, run the command for your operating system.
 
 ```text
-# Debian and derivatives
+# Debian and Ubuntu
 sudo apt install 'webmin-cluster-*'
 
-# EL systems
+# Enterprise Linux
 sudo dnf install 'webmin-cluster-*'
 ```
 
-The [Webmin development repository](https://download.webmin.dev) provides test builds of the modular packages. The [standard Webmin repository](https://download.webmin.com/download) and the [legacy Virtualmin repository](https://software.virtualmin.com) provide the full Webmin package with all standard modules.
+The [Webmin development repository](https://download.webmin.dev) provides test builds of the modular packages. The [standard Webmin repository](https://download.webmin.com/download) and the [legacy Virtualmin 7 repository](https://software.virtualmin.com/vm/7/gpl/) provide the full Webmin package with all standard modules.
 
 #### Hosting packages
 
-Ruby and PHP PEAR are now optional. New installations use GoAccess for web traffic reports. The AWStats plugin is still packaged for sites that use it.
+Ruby and PHP PEAR are now optional. The default installation uses GoAccess for web traffic reports. The AWStats plugin is still available for sites that use it.
 
-After switching, APT may offer to remove packages that the old stack installed. Preview the list with `sudo apt-get -s autoremove`. If a site still uses a listed package, mark it as manually installed to keep it. For example, run `sudo apt-mark manual ruby` if the site needs `ruby`.
+After switching, APT may offer to remove packages the old stack installed automatically. On Debian and Ubuntu, preview removals with `sudo apt-get -s autoremove`. If a site or service still needs a listed package, mark it as manually installed. For example, `sudo apt-mark manual ruby` keeps the `ruby` package.
 
 #### Legacy plugins
 
-Before switching, check whether any of your domains use a plugin in the list below. If a backup depends on one, you may need to install it manually before restoring that domain. Some plugins have built-in replacements. Webmin and Usermin can email password reset links, and Virtualmin can schedule a domain to be disabled.
+Before switching, check whether any of your domains use a plugin listed below. If a backup depends on one, you may need to install it before restoring that domain. Some features are now built in, including password reset emails and scheduled domain suspension.
 
 The Pro plugins for Podman, Support, and WP Workbench are still packaged. So is `webmin-virtualmin-git`, which hosts Git repositories for individual domains. You can use Git over SSH without the plugin. For new projects that need a central Git server, [use a Git hosting service such as Forgejo or GitHub](https://forum.virtualmin.com/t/the-plugin-domain-names-cannot-be-disabled-as-it-is-used-by-the-following-virtual-servers-2/132978/2).
 
 {{< details-start "" "Packages omitted from the Virtualmin 8 repository" >}}
 
-These module names link to their source on GitHub. In the legacy GPL and Pro repositories, Debian and Ubuntu packages had a `webmin-` prefix and Enterprise Linux packages had a `wbm-` prefix.
+The table links to each module's source on GitHub. In the Virtualmin 7 GPL and Pro repositories, module package names started with `webmin-` on Debian and Ubuntu and `wbm-` on Enterprise Linux.
 
 | Module | What it did and what to use today |
 | --- | --- |
@@ -77,7 +79,7 @@ These module names link to their source on GitHub. In the legacy GPL and Pro rep
 | [`virtualmin-disable`](https://github.com/virtualmin/virtualmin-disable) | Scheduled domain suspension. The built-in `virtualmin disable-domain` command accepts `--schedule` followed by the number of days. |
 | [`virtualmin-google-analytics`](https://github.com/virtualmin/virtualmin-google-analytics) | Inserted tracking code into pages through Apache's `mod_perl`. Add the tracking code to the site or its templates. |
 | [`virtualmin-iframe`](https://github.com/virtualmin/virtualmin-iframe) | Embedded a custom web page in the control panel. |
-| [`virtualmin-init`](https://github.com/virtualmin/virtualmin-init) | Let domain owners manage startup services. Since Virtualmin 8.2, you can grant access to Webmin's [Systemd Services and Units module](https://webmin.com/docs/modules/systemd-services-and-units/#user-units-and-linger) in the domain owner's limits. Access is off by default and covers only the owner's user units, such as services and timers. |
+| [`virtualmin-init`](https://github.com/virtualmin/virtualmin-init) | Let domain owners manage startup services. In Virtualmin 8.2 and later, you can grant access to Webmin's [Systemd Services and Units module](https://webmin.com/docs/modules/systemd-services-and-units/#user-units-and-linger) in the domain owner's limits. Access is off by default and limited to that owner's systemd user units, such as services and timers. |
 | [`virtualmin-messageoftheday`](https://github.com/virtualmin/virtualmin-messageoftheday) | Displayed an administrator's message to users. |
 | [`virtualmin-notes`](https://github.com/virtualmin/virtualmin-notes) | Let administrators leave notes on the dashboard. |
 | [`virtualmin-oracle`](https://github.com/virtualmin/virtualmin-oracle) | Managed Oracle databases and users for domains. [Development ended with the plugin's sponsorship](https://forum.virtualmin.com/t/webmin-development-with-webmin-utilities/133139/9). |
@@ -97,7 +99,7 @@ The new repository also drops the old copies of `libterm-spinner-color-perl` on 
 
 #### Installing a legacy plugin from GitHub
 
-If you still need a legacy plugin, check that it works with your version of Virtualmin. To install Virtualmin Admin Notes, for example, download its source and create a Webmin module archive.
+If you still need a legacy plugin, check that it works with your version of Virtualmin. This example builds a Webmin module archive from the Virtualmin Admin Notes release tag.
 
 ```text
 git clone --depth 1 --branch v1.7 https://github.com/virtualmin/virtualmin-notes.git
@@ -114,6 +116,6 @@ sudo /usr/share/webmin/install-module.pl virtualmin-notes.wbm.gz
 sudo /usr/libexec/webmin/install-module.pl virtualmin-notes.wbm.gz
 ```
 
-`install-module.pl` automatically sets the Perl path in the plugin's `.cgi` and `.pl` files. If you run a script directly from a Git checkout and its first line points to a missing `/usr/local/bin/perl`, use `command -v perl` to find Perl. On most Linux systems, the first line should be `#!/usr/bin/perl`.
+Enable Admin Notes with `sudo virtualmin set-global-feature --enable-feature virtualmin-notes`. Use the corresponding name and tag for other Virtualmin plugins. Install future updates manually.
 
-Enable the plugin with `sudo virtualmin set-global-feature --enable-feature virtualmin-notes`. For another Virtualmin plugin, use its name and release tag. Install future updates manually.
+`install-module.pl` sets the Perl path in the plugin's `.cgi` and `.pl` files automatically. If you run a script directly from a Git checkout and its first line points to a missing `/usr/local/bin/perl`, replace that path with the one shown by `command -v perl`, usually `/usr/bin/perl`.

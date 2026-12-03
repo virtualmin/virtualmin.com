@@ -182,7 +182,7 @@ When you use that option, you become that user. For security reasons, there's no
 
 > ##### Virtualmin and all related packages are outdated, and no updates are available. Why?
 
-Check whether the Virtualmin repository is enabled, especially after an OS upgrade. For instructions on restoring or reconfiguring it, see [Troubleshooting Repositories](/docs/installation/troubleshooting-repositories/).
+Check whether the Virtualmin repository is enabled, especially after an OS upgrade. For instructions on restoring or reconfiguring it, see [Package Repositories](/docs/installation/package-repositories/).
 
 > ##### How to update Virtualmin and all related packages?
 
@@ -242,4 +242,4 @@ Virtualmin and cPanel have key differences in terminology --- in Virtualmin, wha
 
 Un-used modules means "modules that are installed but for which the detection logic in the module did not find the related packages installed". Any module that has service detection functions will end up in un-used modules if it does not detect the service or application it manages. The way to get a module out of unused modules is to install the related package.
 
-Starting with Virtualmin 8, Webmin from [download.virtualmin.com](https://download.virtualmin.com) installs the core module set by default, and optional Webmin modules are installed separately using the package manager. This means new Virtualmin installs should have few, if any, unused modules compared to older full Webmin installs. If you need an optional module later, install the matching `webmin-*` package, as explained in [Webmin module packages](/docs/installation/troubleshooting-repositories/#webmin-module-packages).
+Starting with Virtualmin 8, Webmin from [download.virtualmin.com](https://download.virtualmin.com) installs the core module set by default, and optional Webmin modules are installed separately using the package manager. This means new Virtualmin installs should have few, if any, unused modules compared to older full Webmin installs. If you need an optional module later, install the matching `webmin-*` package, as explained in [Webmin module packages](/docs/installation/package-repositories/#webmin-module-packages).
