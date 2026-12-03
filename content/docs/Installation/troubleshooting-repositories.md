@@ -4,11 +4,13 @@ date: 2026-01-21
 author: "Ilia Ross"
 weight: 2021000
 ---
+If updates stop arriving for Virtualmin, Webmin, or Usermin, check that the Virtualmin repository is enabled and that your package manager can reach it.
+
 ### Restoring updates after an OS upgrade
 
-If an OS upgrade disabled the Virtualmin repository, re-enable it once you confirm it supports your new OS release. Running repository setup on a legacy server switches the stable repository from `software.virtualmin.com` to `download.virtualmin.com`.
+An OS upgrade can disable the repository. Re-enable it if it supports your new OS release. Running repository setup for the stable branch switches from the legacy Virtualmin 7 repository at `software.virtualmin.com` to `download.virtualmin.com`.
 
-On Debian and Ubuntu, the Virtualmin 7 installer saved the repository in `/etc/apt/sources.list.d/virtualmin.list`. If the `deb` line for `software.virtualmin.com` starts with `#`, remove the leading `#` and run `sudo apt-get update`.
+On Debian and Ubuntu, the Virtualmin 7 repository is configured in `/etc/apt/sources.list.d/virtualmin.list`. If the `deb` line for `software.virtualmin.com` starts with `#`, remove the leading `#` and run `sudo apt-get update`.
 
 ### Reconfiguring Virtualmin repositories
 

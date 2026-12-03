@@ -10,7 +10,7 @@ weight: 4012550
 
 ### Configure Virtualmin repositories
 
-This command sets up or repairs the Virtualmin repositories. On a legacy server using the stable branch, it switches from `software.virtualmin.com` to `download.virtualmin.com`. Install all available updates from your existing repositories before switching.
+This command sets up or repairs the Virtualmin repositories. On the stable branch, it replaces the legacy repository at `software.virtualmin.com` with `download.virtualmin.com`. Install all available updates from your existing repositories before switching.
 
 If an OS upgrade disabled a repository you want to keep, [re-enable the existing repository](/docs/installation/troubleshooting-repositories/#restoring-updates-after-an-os-upgrade).
 
