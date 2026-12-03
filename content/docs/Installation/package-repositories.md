@@ -14,7 +14,7 @@ An OS upgrade can disable the repository. Re-enable it if it supports your new O
 
 On Debian and Ubuntu, the Virtualmin 7 repository is configured in `/etc/apt/sources.list.d/virtualmin.list`. If the `deb` line for `software.virtualmin.com` starts with `#`, remove the leading `#` and run `sudo apt-get update`.
 
-### Reconfiguring Virtualmin repositories
+### Reconfiguring repositories
 
 **Install all available updates from your existing repositories before switching.** On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
 
@@ -34,7 +34,9 @@ Both methods work on all Grade A and some Grade B [operating systems](/docs/os-s
 
 ### Changes in Virtualmin 8
 
-Updating to Virtualmin 8 keeps your current repository. For both GPL and Pro, the package changes below take effect when you switch to the Virtualmin 8 repository at `download.virtualmin.com`.
+GPL and Pro installations keep their current repository during the upgrade. If you still use `software.virtualmin.com`, [switch to `download.virtualmin.com`](#reconfiguring-repositories) to keep receiving updates. We plan to stop updating the legacy repository when its [signing key](https://software.virtualmin.com/lib/RPM-GPG-KEY-virtualmin-7) expires on January 6, 2029.
+
+The package changes below take effect after you switch.
 
 #### Webmin module packages
 
