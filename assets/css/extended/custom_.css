@@ -23,6 +23,11 @@ html {
     min-width: 375px;
 }
 
+.post-content a code {
+    padding-inline: 0;
+    box-shadow: none;
+}
+
 #menu a {
     padding-left: 0.443em;
     padding-right: 0.443em;
