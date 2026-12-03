@@ -33,6 +33,7 @@ RewriteRule ^docs/development/creating-install-scripts /docs/development/creatin
 
 # Renamed
 RewriteRule ^docs/getting-started/how-to-install-scripts/?$ /docs/getting-started/how-to-install-web-apps/ [R=301,L]
+RewriteRule ^docs/installation/troubleshooting-repositories/?$ /docs/installation/package-repositories/ [R=301,L]
 
 # Historic redirects that were handled by the Redirection plugin in WordPress
 RewriteRule ^node/(.+) https://archive.virtualmin.com/node/$1 [R=301,L]
@@ -88,7 +89,7 @@ RewriteRule ^product-category(.*)$ /shop [R=302,L]
 
 # Redirect old WordPress pages to the new HTML versions
 RewriteRule ^os-support                                                                     /docs/os-support/ [R=301,L]
-RewriteRule ^webmin-modules                                                                 /docs/installation/troubleshooting-repositories/#webmin-module-packages [R=301,L,NE]
+RewriteRule ^webmin-modules                                                                 /docs/installation/package-repositories/#webmin-module-packages [R=301,L,NE]
 RewriteRule ^installation-variations                                                        /docs/installation/automated/#installation-variations [R=301,L,NE]
 RewriteRule ^professional                                                                   /docs/professional-features/ [R=301,L]
 RewriteRule ^license-faq                                                                    /docs/faq/#license [R=301,L,NE]
@@ -96,8 +97,8 @@ RewriteRule ^payments-faq                                                       
 RewriteRule ^professional                                                                   /docs/professional-features [R=301,L]
 RewriteRule ^documentation/installation/automated                                           /docs/installation/automated [R=301,L]
 RewriteRule ^documentation/installation/manual                                              /docs/installation/manual [R=301,L]
-RewriteRule ^documentation/installation/troubleshooting                                     /docs/installation/troubleshooting-repositories [R=301,L]
-RewriteRule ^documentation/repositories                                                     /docs/installation/troubleshooting-repositories [R=301,L]
+RewriteRule ^documentation/installation/troubleshooting                                     /docs/installation/package-repositories/ [R=301,L]
+RewriteRule ^documentation/repositories                                                     /docs/installation/package-repositories/ [R=301,L]
 RewriteRule ^documentation/installation/uninstalling                                        /docs/installation/uninstall [R=301,L]
 RewriteRule ^documentation/installation$                                                    /docs/installation/guides [R=301,L]
 RewriteRule ^documentation/install-scripts                                                  /docs/professional-features/#manage-web-apps [R=301,L,NE]
