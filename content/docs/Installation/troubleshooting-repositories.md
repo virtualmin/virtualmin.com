@@ -4,22 +4,21 @@ date: 2026-01-21
 author: "Ilia Ross"
 weight: 2021000
 ---
-Having your Virtualmin repositories configured correctly is essential to receive the latest updates and security fixes. If you are not getting updates for Virtualmin, Webmin, or Usermin, your repositories are likely outdated or misconfigured.
+### Restoring updates after an OS upgrade
 
+If an OS upgrade disabled the Virtualmin repository, re-enable it once you confirm it supports your new OS release. Running repository setup on a legacy server switches the stable repository from `software.virtualmin.com` to `download.virtualmin.com`.
+
+On Debian and Ubuntu, the Virtualmin 7 installer saved the repository in `/etc/apt/sources.list.d/virtualmin.list`. If the `deb` line for `software.virtualmin.com` starts with `#`, remove the leading `#` and run `sudo apt-get update`.
 
 ### Reconfiguring Virtualmin repositories
 
-To reset and correct the Virtualmin repositories, run one of the commands below in a terminal over SSH. Both methods work on all Grade A and some Grade B supported [operating systems](/docs/os-support/), and are compatible with both Virtualmin GPL and Pro.
+**Install all available updates from your existing repositories before switching.** On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
 
-If Virtualmin is already installed, use the CLI command:
+Use the Virtualmin command on an existing installation.
 
 ```bash
 sudo virtualmin configure-repos
 ```
-
-If `configure-repos` is unavailable, use `setup-repos` on older versions.
-
-The CLI command uses the currently configured branch, or `stable` if none is set. You can change branches with `--branch stable`, `--branch prerelease`, or `--branch unstable`, but `prerelease` and `unstable` should only be used for testing, **not for normal production systems**.
 
 If Virtualmin is not installed yet, or the `virtualmin` command is not available, use the repository setup script:
 
@@ -27,7 +26,9 @@ If Virtualmin is not installed yet, or the `virtualmin` command is not available
 curl -fsSL https://download.virtualmin.com/repository | sudo sh -s -- -s -B stable
 ```
 
-This configures [download.virtualmin.com](https://download.virtualmin.com), the production repository for Virtualmin and related packages.
+The script configures the [Virtualmin production repository](https://download.virtualmin.com). Both methods work with Virtualmin GPL and Pro on all Grade A and some Grade B [operating systems](/docs/os-support/).
+
+Before removing unused packages on Debian or Ubuntu, run `sudo apt-get -s autoremove` to see what APT would remove. Keep any packages your server still uses.
 
 ### Webmin module packages
 

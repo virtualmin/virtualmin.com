@@ -182,11 +182,7 @@ When you use that option, you become that user. For security reasons, there's no
 
 > ##### Virtualmin and all related packages are outdated, and no updates are available. Why?
 
-This problem typically arises from outdated repositories. To resolve the issue, simply re-setup the Virtualmin repositories by executing the command below. This command is designed to function across all Grade A and some Grade B supported [operating systems](/docs/os-support/) and is compatible with both Virtualmin GPL and Pro versions:
-
-```
-curl -fsSL https://download.virtualmin.com/repository | sudo sh -s -- -s -B stable
-```
+Check whether the Virtualmin repository is enabled, especially after an OS upgrade. For instructions on restoring or reconfiguring it, see [Troubleshooting Repositories](/docs/installation/troubleshooting-repositories/).
 
 > ##### How to update Virtualmin and all related packages?
 
