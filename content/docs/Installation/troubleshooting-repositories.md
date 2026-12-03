@@ -34,9 +34,11 @@ Before removing unused packages on Debian or Ubuntu, run `sudo apt-get -s autore
 
 ### Webmin module packages
 
-Virtualmin 8 installs the core Webmin modules by default. When setup detects the legacy repository, it also installs packages for the optional Webmin modules you already have enabled.
+The legacy Virtualmin repository bundled all standard Webmin modules in one package. Starting with Virtualmin 8, the `webmin` package from the Virtualmin repository contains the core modules for common tasks such as managing user accounts, Apache, and MySQL/MariaDB.
 
-Optional modules have separate `webmin-*` packages, such as `webmin-squid` for Squid. To install all Webmin cluster modules, run the command for your operating system.
+On a new installation, add optional modules as you need them. For example, install `webmin-squid` to manage a Squid proxy through Webmin. When repository setup detects the legacy Virtualmin repository, it automatically installs the matching `webmin-*` packages for previously enabled optional modules.
+
+To install all Webmin cluster modules, run the command for your operating system.
 
 ```bash
 # Debian and derivatives
