@@ -1,7 +1,7 @@
 ---
-title: "Package Repositories"
+title: "Troubleshooting Repositories"
 aliases:
-  - /docs/installation/troubleshooting-repositories/
+  - /docs/installation/package-repositories/
 date: 2026-01-21
 author: "Ilia Ross"
 weight: 2021000
@@ -18,7 +18,7 @@ On Debian and Ubuntu, the Virtualmin 7 repository is configured in `/etc/apt/sou
 
 On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
 
-{{< alert warning exclamation-triangle "" "**Install all available updates from your existing repositories before switching!**" >}}
+{{< alert warning exclamation-triangle "" "Install all available updates from your existing repositories before switching to the new repository!" >}}
 
 On an existing installation, run the following command. It keeps your configured branch and defaults to `stable` if none is set.
 
@@ -36,7 +36,7 @@ Both methods work on all Grade A and some Grade B [operating systems](/docs/os-s
 
 ### What’s in the new repository {#changes-in-virtualmin-8}
 
-GPL and Pro installations keep their current repository during the upgrade. If you still use `software.virtualmin.com`, [switch to `download.virtualmin.com`](#reconfiguring-repositories) to keep receiving updates. We plan to stop updating the legacy repository when its [signing key](https://software.virtualmin.com/lib/RPM-GPG-KEY-virtualmin-7) expires on January 6, 2029.
+GPL and Pro installations keep their current repository during the upgrade. If you still use `software.virtualmin.com`, switch to `download.virtualmin.com` to keep receiving updates. We plan to stop updating the legacy repository when its [signing key](https://software.virtualmin.com/lib/RPM-GPG-KEY-virtualmin-7) expires on January 6, 2029.
 
 The package changes below take effect after you switch.
 
@@ -44,17 +44,17 @@ The package changes below take effect after you switch.
 
 The legacy Virtualmin 7 repository bundled all standard Webmin modules in the `webmin` package. The new package includes the core modules for tasks such as managing users, Apache, and MySQL or MariaDB. Optional modules have their own packages. For example, install `webmin-squid` to manage a Squid proxy.
 
-On Enterprise Linux, Webmin module packages [now use the `webmin-` prefix in place of `wbm-`](https://forum.virtualmin.com/t/postgre-settings-missing/136418/4), matching Debian and Ubuntu. For example, DNF replaces `wbm-virtualmin-awstats` with `webmin-virtualmin-awstats` on upgrade. Use the new names in scripts and install commands.
+On Enterprise Linux, Webmin [module packages now use](https://forum.virtualmin.com/t/postgre-settings-missing/136418/4) the `webmin-` prefix in place of `wbm-`, matching Debian and Ubuntu. For example, DNF replaces `wbm-virtualmin-awstats` with `webmin-virtualmin-awstats` on upgrade. Use the new names in scripts and install commands.
 
 When setup detects the legacy repository, it checks which optional modules Webmin recognizes as installed and automatically installs their packages from the new repository. On a new installation, add optional modules as you need them.
 
 To install all Webmin cluster modules, run the command for your operating system.
 
 ```text
-# Debian and Ubuntu
+# Debian and derivatives
 sudo apt install 'webmin-cluster-*'
 
-# Enterprise Linux
+# EL systems
 sudo dnf install 'webmin-cluster-*'
 ```
 
@@ -113,10 +113,10 @@ git -C virtualmin-notes archive --format=tar.gz --prefix=virtualmin-notes/ HEAD 
 Install the archive using the command for your operating system.
 
 ```text
-# Debian and Ubuntu
+# Debian and derivatives
 sudo /usr/share/webmin/install-module.pl virtualmin-notes.wbm.gz
 
-# Enterprise Linux
+# EL systems
 sudo /usr/libexec/webmin/install-module.pl virtualmin-notes.wbm.gz
 ```
 

@@ -24,7 +24,7 @@ The quickest way to initiate the installation of Virtualmin on your server is to
 
 {{< install-command >}}
 
-The installer includes the core Webmin modules needed by most systems. Extra Webmin modules are available as separate packages and can be installed later. See [Webmin module packages](/docs/installation/package-repositories/#webmin-module-packages) for examples.
+The installer includes the core Webmin modules needed by most systems. Extra Webmin modules are available as separate packages and can be installed later. See [Webmin module packages](/docs/installation/troubleshooting-repositories/#webmin-module-packages) for examples.
 
 For **Virtualmin Professional**, switch the command above to **Pro** and pick one of your licenses, or use the download link provided on the [My Account → Dashboard](/account/) page.
 
