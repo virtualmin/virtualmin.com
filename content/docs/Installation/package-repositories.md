@@ -34,7 +34,7 @@ curl -fsSL https://download.virtualmin.com/repository | sudo sh -s -- -s -B stab
 
 Both methods work on all Grade A and some Grade B [operating systems](/docs/os-support/). The setup script uses the existing Pro license if one is configured. Otherwise, the command above sets up GPL access.
 
-### Changes in Virtualmin 8
+### What’s in the new repository {#changes-in-virtualmin-8}
 
 GPL and Pro installations keep their current repository during the upgrade. If you still use `software.virtualmin.com`, [switch to `download.virtualmin.com`](#reconfiguring-repositories) to keep receiving updates. We plan to stop updating the legacy repository when its [signing key](https://software.virtualmin.com/lib/RPM-GPG-KEY-virtualmin-7) expires on January 6, 2029.
 
@@ -44,7 +44,7 @@ The package changes below take effect after you switch.
 
 The legacy Virtualmin 7 repository bundled all standard Webmin modules in the `webmin` package. The new package includes the core modules for tasks such as managing users, Apache, and MySQL or MariaDB. Optional modules have their own packages. For example, install `webmin-squid` to manage a Squid proxy.
 
-On Enterprise Linux, the Virtualmin 8 repository [changed the Webmin module package prefix from `wbm-` to `webmin-`](https://forum.virtualmin.com/t/postgre-settings-missing/136418/4) to match Debian and Ubuntu. For example, DNF replaces `wbm-virtualmin-awstats` with `webmin-virtualmin-awstats` on upgrade. Use the new names in scripts and install commands.
+On Enterprise Linux, Webmin module packages [now use the `webmin-` prefix in place of `wbm-`](https://forum.virtualmin.com/t/postgre-settings-missing/136418/4), matching Debian and Ubuntu. For example, DNF replaces `wbm-virtualmin-awstats` with `webmin-virtualmin-awstats` on upgrade. Use the new names in scripts and install commands.
 
 When setup detects the legacy repository, it checks which optional modules Webmin recognizes as installed and automatically installs their packages from the new repository. On a new installation, add optional modules as you need them.
 
@@ -72,7 +72,7 @@ Before switching, check whether any of your domains use a plugin listed below. I
 
 The Pro plugins for Podman, Support, and WP Workbench are still packaged. So is `webmin-virtualmin-git`, which hosts Git repositories for individual domains. You can use Git over SSH without the plugin. For new projects that need a central Git server, [use a Git hosting service such as Forgejo or GitHub](https://forum.virtualmin.com/t/the-plugin-domain-names-cannot-be-disabled-as-it-is-used-by-the-following-virtual-servers-2/132978/2).
 
-{{< details-start "" "Packages omitted from the Virtualmin 8 repository" >}}
+{{< details-start "" "Packages omitted from the new repository" >}}
 
 The table links to each module's source on GitHub. In the Virtualmin 7 GPL and Pro repositories, module package names started with `webmin-` on Debian and Ubuntu and `wbm-` on Enterprise Linux.
 
