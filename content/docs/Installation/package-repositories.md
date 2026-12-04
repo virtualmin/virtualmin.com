@@ -16,7 +16,9 @@ On Debian and Ubuntu, the Virtualmin 7 repository is configured in `/etc/apt/sou
 
 ### Reconfiguring repositories
 
-**Install all available updates from your existing repositories before switching.** On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
+On Debian and Ubuntu, run `sudo apt update`, then `sudo apt upgrade`. On Enterprise Linux, run `sudo dnf upgrade`.
+
+{{< alert warning exclamation-triangle "" "**Install all available updates from your existing repositories before switching!**" >}}
 
 On an existing installation, run the following command. It keeps your configured branch and defaults to `stable` if none is set.
 
