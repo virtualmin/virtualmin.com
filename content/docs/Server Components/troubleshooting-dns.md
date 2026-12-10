@@ -92,6 +92,8 @@ MX (Mail Exchanger) records direct how emails should be routed:
 
 #### Further resources
 
+For an optional comparison through public recursive resolvers, [checkbox.tools DNS Lookup](https://checkbox.tools/en/tools/dns-lookup) lets you select Google, Cloudflare or Quad9 and inspect record values and TTLs. Queries run from its server and results may be cached for five minutes by the application. Use direct authoritative queries to check delegation and records served by the zone's nameservers.
+
 - For more detailed troubleshooting, refer to the [BIND Troubleshooting Tools](https://webmin.com/docs/modules/bind-dns-server/#bind-troubleshooting-tools) in the Webmin documentation.
 
 Remember, DNS issues often stem from misconfigurations across different systems, including your domain registrar and your Virtualmin server. Ensuring consistency and correctness in these configurations is key to resolving DNS-related problems.
