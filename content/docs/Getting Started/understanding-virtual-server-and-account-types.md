@@ -17,7 +17,7 @@ A **top-level virtual server** often referred to as just a virtual server, is th
 
 ### Understanding sub-servers
 
-A **sub-server** is a secondary domain owned by the same user as its parent virtual server. It can have its own domain name, email addresses, and FTP accounts but operates under the Unix user and group of its parent virtual server. Each of its mail and FTP users gets its own Unix user but belongs to the Unix group of the parent virtual server. Sub-servers are often used for hosting subdomains or additional domains under the same administration.
+A **sub-server** is a secondary domain owned by the same user as its parent virtual server. It can have its own domain name, email addresses, and FTP accounts but operates under the Unix user and group of its parent virtual server. Each of its mail and FTP users gets its own Unix user but belongs to the Unix group of the parent virtual server. Sub-servers can use any domain name, such as `blog.example.com` or `example.org`.
 
 ### Understanding virtual server aliases
 
