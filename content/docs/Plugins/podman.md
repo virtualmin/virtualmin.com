@@ -267,21 +267,20 @@ stable value accepted by `--recipe` in the command-line and remote APIs.
 
 ### Managing an installed recipe
 
-The **Installed Recipe** tab shows the live application URL or connection
-address and status, deployment name, selected database variant, initial
-username when recoverable, persistent storage, runtime mode, pod and
-containers, creation time, and an application version when the image exposes a
-reliable version label. Virtualmin also indicates when the recipe catalog
-offers a newer application version. Updating the catalog leaves installed
-containers unchanged.
+An installed recipe shows the application address, status, deployment name,
+database or application stack, initial username when available, storage path,
+[disk usage](#disk-usage), runtime mode, pod, containers, and creation time.
 
-Use its controls to:
+When Virtualmin can identify the installed app version, it shows that
+version alongside any newer version in the recipe catalog. An arrow points
+to the newer version. Updating the catalog leaves installed containers
+unchanged. Check [image updates](#updating-container-images) to see which
+upgrades you can install.
 
-- **Start** a stopped deployment
-- **Stop** a running deployment without removing configuration or data
-- **Delete Installed Recipe** to remove its pod or containers and any reverse
-  proxy. By default, deletion also removes persistent application data.
-  Clear the data deletion checkbox to keep the files and databases.
+You can stop and restart the whole deployment without losing its settings
+or data. Deleting a recipe removes its pod or containers and any reverse
+proxy. By default, deletion also removes persistent application data.
+Clear the data deletion checkbox to keep the files and databases.
 
 Downloaded images are retained after deletion because the runtime cache can be
 shared with other deployments. Use **Manage Downloaded Images** separately if
@@ -486,8 +485,13 @@ Container pages can show:
 - Saved name, description, image, runtime mode, and proxy URL
 - Runtime name and ID, status, health, creation time, and uptime
 - Published ports, mounts, networks, and restart policy
-- Optional CPU and memory usage
+- CPU, memory, and [disk usage](#disk-usage)
 - Inspect summary, labels, command, environment, and raw inspect JSON
+
+The **Version** column shows the installed container version, or the version
+series if the exact release is unknown. An arrow points to an available
+update. If you have permission to update images, the version links to the
+update details. Pod names link to their details when you have pod access.
 
 Logs can be read from the list or detail page. The configured default tail can
 be overridden from the CLI up to 10,000 lines.
@@ -497,6 +501,22 @@ an image that provides an interactive shell. A recipe can mark terminal access
 as unsupported; its container list then shows **Not supported** instead of a
 console action. CLI `exec-container` can execute one command for automation or
 open an interactive `/bin/sh` session when attached to a terminal.
+
+### Disk usage
+
+Disk usage combines persistent data and files written inside containers.
+The bar for an installed recipe shows how much space each uses.
+
+- **Data** includes writable local volumes and writable files and directories
+  mounted from the virtual server's home directory.
+- **Containers** shows the space used by files written directly to each
+  container's filesystem outside mounted storage.
+
+Shared data is counted only once per recipe, so the recipe total can be
+lower than the sum of the container totals. Images are excluded because
+several containers can share them. The question mark beside a list total
+shows the breakdown and the image size when available. A dash means no
+measurement is available.
 
 ### Bulk operations
 
@@ -578,6 +598,11 @@ a pod belongs to an application recipe, the confirmation page also offers to
 delete its persistent application data. This option is selected by default;
 clear it only when retaining the data for manual recovery.
 
+If Podman removes the containers but leaves an empty pod after a cleanup
+error, Virtualmin tries to remove that same pod again without forcing it.
+If the retry succeeds, Virtualmin removes the saved record and completes
+the requested cleanup. It still reports the original error.
+
 Podman does not update an existing pod definition in place, so the plugin does
 not provide an edit-in-place workflow. **Clone Pod** creates a new pre-filled
 definition. You can change its name, ports, proxy path, mounts, networking,
@@ -657,17 +682,42 @@ requirements. Virtualmin checks again before installation. If a maintenance
 update has appeared or Virtualmin cannot verify compatibility with the
 recipe, it skips that upgrade.
 
+For a recipe database, Virtualmin suggests a newer major version only when
+it matches the database series specified by the recipe. A recipe that uses
+MariaDB 11 continues to receive 11.x updates without prompting you to
+upgrade to MariaDB 12.
+
 For a known major upgrade of a standalone container or a recipe database,
 update that container separately and specify the target image tag. Check
 the publisher's upgrade instructions first. If Virtualmin cannot identify
 either version, a moving tag such as `latest` can still cross a major version
 boundary.
 
+The Odoo, Pocket ID, Ruby, and Wiki.js recipes mark major upgrades for
+manual migration. Virtualmin skips these upgrades when you update one
+container with the default settings or several containers together.
+Maintenance updates remain available. Follow the publisher's migration
+instructions before selecting a specific tag. Changing the tag alone does
+not migrate the application.
+
 Back up persistent files and databases before updating. The container must
 be running with image pulls enabled. Virtualmin updates one container at a
 time. If an update fails, earlier updates remain in place. Restoring a
 container cannot undo changes its new image made to mounted files or a
 database. Apps installed in mounted storage may need their own updates.
+
+### Switching language versions
+
+When you switch language versions, apps installed from starter recipes in
+Virtualmin Podman 2.5.0 or later prepare compatible dependencies at startup.
+
+- **Django, FastAPI, and Flask** keep a separate environment for each Python
+  minor version under `venv`.
+- **Ruby** installs gems for the selected Ruby version under `bundle`.
+- **Node.js** rebuilds native modules when the new runtime requires it.
+
+Ordinary restarts reuse installed dependencies. Apps deployed before 2.5.0
+keep their original startup commands when you update the plugin.
 
 ### Upgrading PostgreSQL to a new major version
 
@@ -732,15 +782,14 @@ identify application and resource ownership, last-known state, runtime mode,
 published ports, proxy paths, and the associated virtual server. Bulk actions
 are available without opening each virtual server separately.
 
-The page renders from saved metadata and runtime snapshots, so opening it does
-not wait for every rootful and rootless Podman context. **Refresh Runtime
-Status** queries each distinct runtime context once, stores current container,
-pod, health, CPU, and memory information, and reports when the displayed
-snapshot was last refreshed.
+Across virtual servers, Virtualmin shows saved status and resource usage.
+Use **Refresh Runtime Status** to update container and pod status, health,
+CPU, memory, and [disk usage](#disk-usage). After upgrading, the first
+refresh collects disk usage for existing deployments.
 
-Container and pod list columns are configurable. CPU and memory columns show
-the most recently refreshed values rather than triggering runtime queries on
-page load.
+For a single virtual server, Virtualmin measures usage when you open the
+list. Checking CPU, memory, and disk usage can take longer on servers with
+many containers.
 
 ## Module configuration
 
@@ -760,6 +809,15 @@ page load.
 - Pod list columns
 - Visible container create and edit panels
 - Visible pod create panels
+
+Column settings apply to both individual and combined lists. Container and
+pod names always appear. Both lists show descriptions in a separate column
+by default. You can hide descriptions without hiding names.
+
+New installations also show **Version** and **Disk usage** in container
+lists by default. If you kept an older column selection, enable **Disk
+usage** to show container sizes. Installed recipes show their totals
+independently.
 
 Hiding a panel removes it from normal forms but does not weaken backend
 validation or grant delegated access to master-only options.
@@ -853,6 +911,11 @@ Successful commands exit with status 0. Validation, authorization, runtime,
 and required post-action failures return a non-zero status. Mutating commands
 run deferred Virtualmin post-actions before reporting success, so a failed web
 server or service reload also makes the command fail.
+
+`delete-pod` and `delete-application-recipe` exit with status 1 if Podman
+reports a cleanup error, even when the pod is gone. Check the reported
+error and the remaining resources before retrying. The recipe deletion log
+records whether Virtualmin deleted or retained the data.
 
 ### Application Recipe commands
 

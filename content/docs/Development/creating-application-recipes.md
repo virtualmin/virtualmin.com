@@ -8,7 +8,7 @@ edition: "pro"
 
 A recipe is a JSON file that tells the [Podman plugin](/docs/plugins/podman/) which images to run, where to store data, and how to set up an application. You do not need to write a Webmin module.
 
-This guide covers Podman plugin 2.4. Create and test recipes as a master administrator on a test server. Recipe files can run commands inside containers, so install only definitions you trust.
+This guide covers Podman plugin 2.5. Create and test recipes as a master administrator on a test server. Recipe files can run commands inside containers, so install only definitions you trust.
 
 ## Start with a small recipe
 
@@ -129,7 +129,7 @@ These fields go at the top level of the JSON file. Use JSON booleans (`true` and
 | `variants` | Required, nonempty array of installation choices. Each has its own component list. |
 | `default_variant` | ID selected initially. Defaults to `default`, which must exist if you omit this field. |
 | `variant_type` | Labels a multi-variant selector: `database` by default, or `stack`. Omit it when variants offer different connection modes. |
-| `version` | Optional application version for display. It does not select the container image version. |
+| `version` | Optional application version shown when the installed image matches the recipe. Virtualmin also uses it to identify newer catalog releases. The component's `image` field controls which image is installed. |
 | `url_path` | Landing page shown after deployment, such as `/admin/`. Defaults to `/`. The reverse proxy still owns the whole website root. |
 
 Choose `rootless` for images that expect to start as container root or manage their own users. Domain owners can deploy only recipes compatible with the administrator's configured runtime. Master administrators can select the recipe's required runtime.
@@ -200,6 +200,7 @@ Every object in a variant's `components` array describes one container:
 | `role` | Required. Choose `application`, `database`, `queue`, `cache`, `service`, `worker`, or `scheduler`. Exactly one component must be the `application`. It owns the main endpoint. NetBox uses separate Valkey containers for its job queue and cache. |
 | `image` | Required. Full image reference, including registry and tag or digest. |
 | `versioning` | For images with date-based tags, use `date` for `YYYY-MM-DD` (DokuWiki), `year-month` for `YYYY.MM` (Friendica), or `short-year-month` for `YY.MM` (BookStack). Omit this field for numbered versions. |
+| `manual_major_upgrade` | Set to `true` when a major upgrade requires a separate migration. Default and bulk updates skip major upgrades of this component. Maintenance updates and explicit tag selection remain available. Defaults to `false`. |
 | `user` | For rootless recipes, override the image's user and optional group by name or numeric ID, for example `1000:1000`. |
 | `suffix` | Required and unique when there is more than one component. A deployment named `myapp` with suffix `db` creates `myapp-db`. |
 | `envs` | Array of `NAME=value` environment variables. Values may contain placeholders. |
@@ -217,6 +218,8 @@ Every object in a variant's `components` array describes one container:
 | `version_source` | Set to `true` on one component to use its image metadata for the installed application version. Otherwise, the application component is used. |
 
 Set `versioning` separately on each component that uses date-based tags. For example, BookStack uses `short-year-month` for the app and omits it for MySQL. Virtualmin treats patches within the same month as maintenance updates and a later month as a new release.
+
+The Wiki.js recipe sets `"manual_major_upgrade": true` on the application component. New deployments use Wiki.js 3. Existing Wiki.js 2 deployments need a separate migration. Selecting a tag explicitly changes the image without performing that migration.
 
 `ready` and `initialize` are argument arrays, for example `["healthcheck.sh", "--connect"]`. Use `["/bin/sh", "-c", "..."]` only when shell syntax is needed and the image includes that shell. Pass passwords as separate command arguments where possible. Placeholder expansion does not escape shell scripts or SQL.
 
@@ -246,6 +249,8 @@ The optional `101:101` gives that directory to NGINX's container UID and GID. In
 Add components for the database, cache, or worker, each with a unique suffix. Virtualmin creates a pod automatically, so its members can reach one another on `127.0.0.1` and their normal service ports. They must not try to listen on the same port. Use this shared address rather than assuming a Compose-style hostname such as `db` exists.
 
 Use the same secret placeholder in the database and app settings, for example `{{db_password}}`. Give database storage its own volume, and use a database readiness command before starting the app. Do not add the database port to `additional_ports` for an internal database.
+
+Choose a database image tag that identifies the series your application supports. For components with the `database` role, Virtualmin suggests a major upgrade only if the target matches that series. Installing a major database upgrade still requires an explicit tag. See [Updating container images](/docs/plugins/podman/#updating-container-images).
 
 See the built-in [WordPress recipe](https://github.com/virtualmin/virtualmin-podman/blob/main/recipes/wordpress.json) for a private database, and [phpIPAM recipe](https://github.com/virtualmin/virtualmin-podman/blob/main/recipes/phpipam.json) for a scanner that starts after initialization.
 

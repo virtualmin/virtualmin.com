@@ -69,8 +69,10 @@ storage, generated secrets, and predefined public web, local-host, or direct
 service connectivity.
 
 Use **Manage Container Apps** within a virtual server or **Container Apps
-Manager** for cross-domain administration. Containers, pods, and recipes can
-also be managed through the command-line and remote APIs.
+Manager** for cross-domain administration. Compare installed versions and
+[disk usage](/docs/plugins/podman/#disk-usage) across applications and
+review available image updates. You can also manage containers, pods, and
+recipes through the command-line and remote APIs.
 
 {{< details-start "post-indent-details details-no-marker details-margin-bottom details-small-inner" "<i class='wm wm-script'></i>&nbsp;&nbsp;List of installable application recipes" open >}}
 {{% include file="/data/docs/list-of-installable-podman-recipes.md" %}}
