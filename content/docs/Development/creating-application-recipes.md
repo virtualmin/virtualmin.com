@@ -8,7 +8,7 @@ edition: "pro"
 
 A recipe is a JSON file that tells the [Podman plugin](/docs/plugins/podman/) which images to run, where to store data, and how to set up an application. You do not need to write a Webmin module.
 
-This guide covers Podman plugin 2.1. Create and test recipes as a master administrator on a test server. Recipe files can run commands inside containers, so install only definitions you trust.
+This guide covers Podman plugin 2.4. Create and test recipes as a master administrator on a test server. Recipe files can run commands inside containers, so install only definitions you trust.
 
 ## Start with a small recipe
 
@@ -143,6 +143,7 @@ Choose `rootless` for images that expect to start as container root or manage th
 | `required_free_disk_bytes` | Minimum free space on the filesystem containing the domain home. |
 | `required_available_memory_bytes` | Minimum available memory plus free swap. |
 | `required_ipv6` | Require the kernel to create IPv6 sockets. No public IPv6 address is needed. Defaults to `false`. |
+| `required_https` | Set to `true` to block deployment until the virtual server's website has HTTPS enabled. Rave requires HTTPS for its secure login cookies. Defaults to `false`. |
 | `required_vm_max_map_count` | Minimum host `vm.max_map_count`, used by apps such as OpenSearch. The recipe checks it but does not change it. |
 | `master_only` | Allow only master administrators to deploy this recipe. Defaults to `false`. |
 | `terminal` | Set to `false` for images without an interactive shell. Hides browser terminal actions; logs and lifecycle controls remain. |
@@ -196,8 +197,10 @@ Every object in a variant's `components` array describes one container:
 
 | Field | What it does |
 |---|---|
-| `role` | Required. `application`, `database`, `cache`, `service`, `worker`, or `scheduler`. Exactly one must be `application`; it owns the main endpoint. |
+| `role` | Required. Choose `application`, `database`, `queue`, `cache`, `service`, `worker`, or `scheduler`. Exactly one component must be the `application`. It owns the main endpoint. NetBox uses separate Valkey containers for its job queue and cache. |
 | `image` | Required. Full image reference, including registry and tag or digest. |
+| `versioning` | For images with date-based tags, use `date` for `YYYY-MM-DD` (DokuWiki), `year-month` for `YYYY.MM` (Friendica), or `short-year-month` for `YY.MM` (BookStack). Omit this field for numbered versions. |
+| `user` | For rootless recipes, override the image's user and optional group by name or numeric ID, for example `1000:1000`. |
 | `suffix` | Required and unique when there is more than one component. A deployment named `myapp` with suffix `db` creates `myapp-db`. |
 | `envs` | Array of `NAME=value` environment variables. Values may contain placeholders. |
 | `volumes` | Writable persistent directories. Each entry is `["folder", "/container/path"]`, optionally followed by a numeric `"UID:GID"`. |
@@ -213,7 +216,9 @@ Every object in a variant's `components` array describes one container:
 | `cap_adds` | For rootless recipes only. A nonempty list replaces Podman's default capabilities; it does not merely add to them. |
 | `version_source` | Set to `true` on one component to use its image metadata for the installed application version. Otherwise, the application component is used. |
 
-`ready` and `initialize` are argument arrays, for example `["healthcheck.sh", "--connect"]`. Use `["/bin/sh", "-c", "..."]` only when shell syntax is needed and the image includes that shell. Pass passwords as separate command arguments where possible; placeholder expansion does not escape shell scripts or SQL.
+Set `versioning` separately on each component that uses date-based tags. For example, BookStack uses `short-year-month` for the app and omits it for MySQL. Virtualmin treats patches within the same month as maintenance updates and a later month as a new release.
+
+`ready` and `initialize` are argument arrays, for example `["healthcheck.sh", "--connect"]`. Use `["/bin/sh", "-c", "..."]` only when shell syntax is needed and the image includes that shell. Pass passwords as separate command arguments where possible. Placeholder expansion does not escape shell scripts or SQL.
 
 After the normal components start, Virtualmin checks the published TCP port and, for web recipes, an HTTP response. It then runs remaining initialization commands and starts deferred workers. An HTTP response alone does not prove the app is healthy; use `ready` for an application-specific check.
 

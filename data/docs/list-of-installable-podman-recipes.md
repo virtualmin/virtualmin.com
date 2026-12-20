@@ -41,6 +41,7 @@
 | Grafana OpenTelemetry LGTM | A development and testing stack combining Grafana, Loki, Mimir, Tempo, Pyroscope and an OpenTelemetry Collector. | Monitoring, Development, Analytics | `grafana-otel-lgtm` |
 | Grav | A fast flat-file content management system with its administration plugin, unattended account creation and persistent site data. | CMS, Website | `grav` |
 | Grocy | A household inventory, grocery, meal-planning and chores manager with persistent local data. | Home, Inventory, Productivity | `grocy` |
+| Habitat | A social network where local communities share posts about places on a map. | Social, Community | `habitat` |
 | HedgeDoc | A collaborative Markdown editor with PostgreSQL, persistent uploads and account registration enabled. | Markdown, Collaboration | `hedgedoc` |
 | Homebox | A household inventory and organization application with SQLite; the first registered account owns the instance. | Home, Inventory | `homebox` |
 | Homer | A lightweight, customizable dashboard for organizing links to services and applications. | Home, Utilities | `homer` |
@@ -72,6 +73,7 @@
 | Moodle | A learning management system for courses, assignments and online education, with automated setup, scheduled tasks and persistent content. | Education, Learning, Collaboration | `moodle` |
 | n8n | A visual workflow automation platform with built-in SQLite or PostgreSQL storage. | Automation | `n8n` |
 | Navidrome | A lightweight music server with browser and Subsonic-compatible playback and an empty persistent library. | Media, Music | `navidrome` |
+| NetBox | Network inventory and IP address management with a private PostgreSQL database and a background worker. | IT Management, Inventory | `netbox` |
 | Nextcloud | Private file sharing, synchronization and collaboration backed by MariaDB or PostgreSQL. | File Sharing, Collaboration, Productivity | `nextcloud` |
 | NGINX Static Site | An unprivileged NGINX server for static websites and front-end assets, with an editable persistent web root behind Virtualmin TLS. | Web Server, Development | `nginx-static` |
 | NocoDB | A no-code database and spreadsheet interface with persistent SQLite data; the first account becomes administrator. | Database, No-code | `nocodb` |
@@ -96,6 +98,7 @@
 | PrivateBin | A privacy-preserving paste service whose server stores only encrypted content. | Privacy, Sharing | `privatebin` |
 | Prometheus | A monitoring and alerting toolkit with an authenticated web interface, editable scrape configuration and persistent time-series data. | Monitoring, Analytics | `prometheus` |
 | RabbitMQ | A message broker with persistent queues, an authenticated management interface and a direct AMQP listener. | Development, Messaging, Infrastructure | `rabbitmq` |
+| Rave | Read and send mail from your existing Virtualmin mailbox. Requires a dedicated HTTPS site. | Email, Productivity | `rave` |
 | Redmine | A mature project management and issue-tracking platform with projects, wikis, forums, time tracking and Gantt charts. | Project Management, Issue Tracking, Collaboration | `redmine` |
 | Rocket.Chat | Team chat with private channels, direct messages and file sharing. | Chat, Collaboration | `rocketchat` |
 | Ruby | An editable Ruby web application starter with selectable Rack, Sinatra, Roda or Grape stacks, persistent gems and a Puma server. | Development, Web Server | `ruby` |

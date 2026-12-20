@@ -25,8 +25,11 @@ The plugin adds domain-aware management for:
   generated secrets, and web, loopback, or direct-service connectivity
 - **Containers** — create, edit, reinstall, start, stop, restart, delete,
   inspect, view logs, and open an interactive terminal when supported
-- **Pods** — create, clone, start, stop, delete, inspect, view logs, and add
-  member containers
+- **Pods** — create, clone, start, stop, delete, inspect, add member containers,
+  and view combined logs when supported by Podman
+- **Docker Compose** — import a project once or adopt its existing Podman containers
+- **Image updates** — check for new versions and update running containers
+  individually or in bulk
 - **Images** — search registries, inspect image metadata, pull images, list
   downloaded images, and remove images from a selected runtime store
 - **Networks** — list, create, and remove Podman networks in a selected runtime
@@ -60,9 +63,10 @@ apt install webmin-virtualmin-podman podman skopeo
 dnf install webmin-virtualmin-podman podman skopeo
 ```
 
-`podman` is required. `skopeo` is strongly recommended because the plugin uses
-it for remote image inspection, architecture checks, and image-derived
-defaults.
+`podman` is required. Install `skopeo` for image update checks, remote image
+inspection, architecture checks, and image-derived defaults. Compose imports
+also require the Perl module `YAML::PP` 0.026 or later, available as
+`libyaml-pp-perl` on Debian and Ubuntu or `perl-YAML-PP` on Enterprise Linux.
 
 {{< alert primary exclamation-triangle "" "The Virtualmin Podman plugin is only available to [Virtualmin Pro](https://www.virtualmin.com/shop/) subscribers." >}}
 
@@ -132,6 +136,13 @@ The master administrator controls whether the runtime mode is:
 Existing objects keep their saved runtime mode even if the module default
 later changes. A container cannot be moved into or out of a pod by editing it;
 create a replacement in the required runtime context.
+
+### Moving a virtual server to another Unix owner
+
+Virtualmin warns you before moving a virtual server with containers or pods.
+It cannot transfer them automatically to the new Unix owner. The application
+may lose access to its containers or data after the move. Back up the data
+and plan how to recreate the deployment under the new owner before proceeding.
 
 ### Rootless preparation
 
@@ -260,14 +271,17 @@ The **Installed Recipe** tab shows the live application URL or connection
 address and status, deployment name, selected database variant, initial
 username when recoverable, persistent storage, runtime mode, pod and
 containers, creation time, and an application version when the image exposes a
-reliable version label.
+reliable version label. Virtualmin also indicates when the recipe catalog
+offers a newer application version. Updating the catalog leaves installed
+containers unchanged.
 
 Use its controls to:
 
 - **Start** a stopped deployment
 - **Stop** a running deployment without removing configuration or data
-- **Delete Installed Recipe** to permanently remove its pod or containers,
-  reverse proxy when present, and persistent application data
+- **Delete Installed Recipe** to remove its pod or containers and any reverse
+  proxy. By default, deletion also removes persistent application data.
+  Clear the data deletion checkbox to keep the files and databases.
 
 Downloaded images are retained after deletion because the runtime cache can be
 shared with other deployments. Use **Manage Downloaded Images** separately if
@@ -312,6 +326,34 @@ process user, rejects symbolic links and group- or world-writable paths, limits
 each file to 1 MiB, and validates the supported schema before loading it.
 Invalid entries are ignored and reported in the Webmin error log without
 preventing valid recipes from loading.
+
+## Importing a Docker Compose project
+
+Import a Compose project to manage its services as individual containers in
+Virtualmin. This is a one-time import. Later edits to the Compose file have
+no effect on the imported containers.
+
+1. Upload the Compose YAML file and, if needed, the project's `.env` file.
+   Set the base directory for relative host paths.
+2. To adopt existing Podman containers, use the original project name and
+   enable adoption. Virtualmin matches the project and service labels and
+   registers matching containers without restarting them.
+3. Review the preview before importing. Check the images, published ports,
+   host paths, named volumes, networks, and startup order. Virtualmin reuses
+   existing named volumes and networks, so check which data each service
+   will use.
+
+Each service's `pull_policy` overrides the import default. With `always`,
+Virtualmin pulls the image before creating the container. With `never`, the
+image must already exist in the selected runtime. With `missing` or
+`if_not_present`, Virtualmin pulls missing images and refreshes `latest` and
+untagged images unless pinned by digest.
+
+When a service declares a `service_healthy` dependency, Virtualmin waits up
+to 120 seconds for that dependency to pass its health check before starting
+the new service. A missing or failed check stops the import. Virtualmin
+removes newly created containers and leaves adopted containers running as
+they were.
 
 ## Managing containers
 
@@ -458,7 +500,8 @@ open an interactive `/bin/sh` session when attached to a terminal.
 
 ### Bulk operations
 
-The web interface supports bulk start, stop, and delete operations. CLI
+The web interface supports bulk start, stop, delete, and
+[image updates](#updating-container-images). CLI
 lifecycle commands accept repeated `--container` options or `--all` for the
 selected domain. `reinstall-container` also supports repeated selectors and
 `--all`.
@@ -524,6 +567,8 @@ command, and mounts.
 
 The pod details page lists each member container and its current status. Open
 the linked container or use the **Containers** tab for its logs and terminal.
+If your Podman version lacks `podman pod logs`, read each container's logs
+separately.
 
 ### Lifecycle and cloning
 
@@ -588,6 +633,80 @@ Forced image deletion removes dependent runtime containers first and cleans up
 matching module-managed records, so use `--force` only when that outcome is
 intended.
 
+## Updating container images
+
+Virtualmin checks for updates every 12 hours by default. Checks use Skopeo
+to read registry metadata without downloading image layers or installing
+anything. You can change the interval or disable scheduled checks. Manual
+checks remain available and may reuse results from the last minute.
+
+Users with direct container access can update their images. By default,
+users with access only to recipes can also update their own recipe containers
+while the recipe remains in the catalog. The administrator can disable this
+permission separately.
+
+### Choosing an update
+
+Check up to 100 containers at a time in the web interface. Virtualmin offers
+minor and patch updates first. For apps with date-based releases, such as
+BookStack, a patch for the current month takes priority over a new month.
+
+You can install a major upgrade or a new dated release in bulk when the
+current recipe allows the new tag and the databases in the pod meet its
+requirements. Virtualmin checks again before installation. If a maintenance
+update has appeared or Virtualmin cannot verify compatibility with the
+recipe, it skips that upgrade.
+
+For a known major upgrade of a standalone container or a recipe database,
+update that container separately and specify the target image tag. Check
+the publisher's upgrade instructions first. If Virtualmin cannot identify
+either version, a moving tag such as `latest` can still cross a major version
+boundary.
+
+Back up persistent files and databases before updating. The container must
+be running with image pulls enabled. Virtualmin updates one container at a
+time. If an update fails, earlier updates remain in place. Restoring a
+container cannot undo changes its new image made to mounted files or a
+database. Apps installed in mounted storage may need their own updates.
+
+### Upgrading PostgreSQL to a new major version
+
+Select the database container alone and specify a tag for the newer major
+version. Virtualmin can migrate rootless recipe databases using Docker Hub's
+`postgres` or `pgvector/pgvector` images with one writable bind mount at the
+image's default data path. Custom data paths and database directories on a
+separate mount inside the recipe's storage require manual migration.
+
+1. **Prepare for downtime.** Back up the database and pause writes from
+   external clients. Allow at least twice the size of the data directory in
+   free space for the temporary copy and SQL export. A large export may
+   need more.
+2. **Run the upgrade.** Virtualmin stops the running workers, schedulers,
+   and application in the same recipe pod, then stops PostgreSQL. It leaves
+   caches, queues, and already stopped or paused containers alone. External
+   tablespaces, replication slots, or subscriptions require manual migration.
+3. **Verify the result.** Virtualmin exports the data from a copy and restores
+   it into a new directory. The new database keeps the original host path.
+   For example, after an upgrade from PostgreSQL 16 to 17, `database` holds
+   version 17 and `database-16-tlpqlZfX` holds the old data. Verify the app
+   and backup, and confirm that no container still uses the old directory
+   before removing it.
+
+Virtualmin preserves `pg_hba.conf` and `pg_ident.conf`. Reapply any required
+settings from `postgresql.conf` or `ALTER SYSTEM`.
+
+If migration fails after shutdown, Virtualmin tries to restore the original
+directory and restart the old database. If it attempted to start the new
+database, it also reports the retained new directory. Check it for writes
+that the old database may lack.
+
+Virtualmin verifies the configured login before saving the upgrade. Once
+the upgraded or restored database is ready, Virtualmin restarts only the
+containers it stopped. It waits for the app
+to become ready before restarting workers and schedulers. Kanboard runs
+its scheduled job immediately on restart. If a restart fails, the remaining
+containers stay stopped and a successful database upgrade stays in place.
+
 ## Podman networks
 
 Networks belong to a runtime context just like images:
@@ -624,8 +743,6 @@ the most recently refreshed values rather than triggering runtime queries on
 page load.
 
 ## Module configuration
-
-The configuration page is divided into six groups.
 
 ### General settings
 
@@ -668,6 +785,7 @@ replacing the root website route with a container application.
 ### Container defaults
 
 - Container access policy
+- Image update check interval and permission for recipe-only users to update images
 - Restart policy
 - Base port for automatic host-port allocation
 - User-slice cgroup-parent policy
@@ -685,6 +803,12 @@ replacing the root website route with a container application.
 - User-slice, CPU, memory, and shared-memory settings
 - SELinux relabel and ownership-shift behavior
 - Extra Podman create flags
+
+### Compose import
+
+By default, only master administrators can import projects. You can allow
+all users with direct container access to import projects or disable imports
+entirely. Direct container access is always required for the target server.
 
 Default settings apply to newly created objects. Existing saved objects are
 not silently rewritten when a module default changes.
@@ -752,8 +876,8 @@ the requested deployment name before installation.
 
 `delete-application-recipe` accepts `--recipe`, `--name`, or both. When one
 selector could match more than one deployment, use both to identify the exact
-installation. Deletion removes persistent application data but retains
-downloaded images.
+installation. By default, deletion removes persistent application data.
+Add `--keep-data` to preserve it. Downloaded images are always retained.
 
 ### Container commands
 
@@ -787,6 +911,7 @@ downloaded images.
 | Command | Purpose | Owner/reseller remote API |
 |---|---|---|
 | `search-container-images` | Search the configured registry | Yes |
+| `container-image-updates` | Read cached status, check for updates, list tags, or update running containers | Yes, subject to image update permissions |
 | `list-container-images` | List images in visible runtime stores | No; master-only |
 | `pull-container-image` | Download an image without creating a container | No; master-only |
 | `delete-container-image` | Delete images from one runtime store | No; master-only |
@@ -800,6 +925,31 @@ containers. `create-container` downloads its configured image by default, and
 container. The master-only commands above inspect or change Podman images and
 networks directly, without creating or reinstalling a managed container.
 
+### Image update example
+
+Use `container-image-updates` for one domain at a time. Select containers
+with repeated `--container` options or use `--all`. The default action,
+`status`, reads the last check. These commands check all images and list
+available tags for the web container in a deployment named `wordpress`.
+
+```sh
+virtualmin container-image-updates --domain blog.example.com --all --action check
+virtualmin container-image-updates --domain blog.example.com --container wordpress-web --action tags
+```
+
+After backing up the files and database, run the following command to
+install an available maintenance update.
+
+```sh
+virtualmin container-image-updates --domain blog.example.com \
+  --container wordpress-web --action update --backup-confirmed
+```
+
+The CLI and remote API require `--backup-confirmed` for updates. For known
+major upgrades and new dated releases, select one container and supply
+`--tag` with a tag from the same repository. Preview it with `--action check`
+before using the same tag with `--action update`.
+
 ### Application recipe example
 
 List recipe IDs that are currently available for a domain:
@@ -811,19 +961,17 @@ virtualmin list-application-recipes \
   --name-only
 ```
 
-Deploy WordPress with MariaDB. This example lets Virtualmin generate the
-password rather than placing it in shell history:
+Deploy WordPress with MariaDB. Virtualmin generates the database passwords.
 
 ```text
 virtualmin deploy-application-recipe \
   --domain blog.example.com \
   --recipe wordpress \
-  --login-username admin
+  --name wordpress
 ```
 
-The result includes the application URL or connection address, generated
-password, storage path, pod, and container names. Save the password, then
-inspect the installed deployment in JSON:
+Open the application URL to finish the WordPress setup and create the
+administrator account. You can inspect the installed deployment in JSON.
 
 ```text
 virtualmin list-application-recipes \
@@ -841,6 +989,9 @@ virtualmin delete-application-recipe \
   --domain blog.example.com \
   --recipe wordpress
 ```
+
+Add `--keep-data` to the deletion command to keep the WordPress files and
+database for recovery.
 
 ### Manual WordPress application example
 
@@ -1184,6 +1335,53 @@ and rootless stores are selected through the domain's Unix owner. Use an
 explicit runtime mode as the master administrator when diagnosing store
 visibility.
 
+### A container cannot reach the internet
+
+If the host can reach the internet but a **Domain user** (rootful)
+container on a Podman bridge cannot, check the host firewall. For example,
+Gitea may load normally but fail to migrate or mirror a remote repository.
+
+**nftables.** Older Virtualmin hosting profiles blocked forwarded traffic,
+including connections from the Podman bridge. As root, run the following
+command to check the active chain.
+
+```sh
+nft list chain inet webmin_profile_hosting forward
+```
+
+If the chain is absent, this fix does not apply. Removing the chain lifts
+this profile's restriction on **all** forwarded traffic. Keep it if it
+contains custom rules or the server relies on it to restrict routing
+between networks.
+
+On Ubuntu and Debian, check the `table inet webmin_profile_hosting` section
+of `/etc/nftables.conf`. If both the active and saved chains contain only
+the original drop policy, remove just the following block from the file.
+
+```nft
+chain forward {
+    type filter hook forward priority 0; policy drop;
+}
+```
+
+Run this command to apply the change immediately without reloading the
+entire firewall.
+
+```sh
+nft delete chain inet webmin_profile_hosting forward
+```
+
+The updated Virtualmin hosting profile leaves forwarding to Podman and
+other network services. Other firewall rules still apply.
+
+**firewalld.** If containers lost connectivity after a firewall reload,
+restore [Podman's networking rules](https://docs.podman.io/en/latest/markdown/podman-network-reload.1.html)
+by running the following as root.
+
+```sh
+podman network reload --all
+```
+
 ### A remote request has HTTP 200 but did not run
 
 Inspect the JSON or XML `status`, `error`, and `full_error` fields. HTTP status
@@ -1194,7 +1392,8 @@ validation, and runtime success.
 
 - Virtualmin Pro with the Podman plugin installed and enabled
 - Podman installed and reachable through the configured command path
-- `skopeo` recommended for remote metadata and architecture discovery
+- `skopeo` for image update checks, remote metadata, and architecture discovery
+- `YAML::PP` 0.026 or later for Docker Compose imports
 - Webmin's `xterm` module for supported browser terminal access
 - Website support for virtual servers using reverse proxy paths
 - Enough disk, quota, memory, and swap for the selected application recipe
