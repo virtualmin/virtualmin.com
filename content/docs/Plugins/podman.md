@@ -31,7 +31,7 @@ The plugin adds domain-aware management for:
 - **Image updates** — check for new versions and update running containers
   individually or in bulk
 - **Images** — search registries, inspect image metadata, pull images, list
-  downloaded images, and remove images from a selected runtime store
+  downloaded images, and remove images or individual tags
 - **Networks** — list, create, and remove Podman networks in a selected runtime
   context
 - **Reverse proxies** — publish a container or pod below a virtual server's
@@ -642,21 +642,39 @@ rules. An empty or invalid custom file falls back to bundled presets.
 
 ### Downloaded images and runtime stores
 
-The global downloaded-images page displays repositories, tags, IDs, digests,
-creation time, size, runtime context, and container usage.
+Virtualmin lists downloaded images by repository, tag, and local image ID.
+It also shows the digest, creation time, size, and how many containers use
+each image.
 
-Remember that rootful and rootless storage are separate:
+The host shares one `rootful` store across domains. Each Unix user has a
+separate `rootless` store. With `--domain`, the master administrator can use
+`list-container-images` to list images in both stores. Use `--runtime-mode`
+to limit the results to one store.
 
-- `rootful` selects the host-global image store.
-- `rootless` requires a domain so the plugin can resolve its Unix owner.
-- A master image listing with a domain and no explicit mode can combine the
-  visible rootless and rootful stores.
-- Pull and delete operations always target one resolved store.
+The `pull-container-image` and `delete-container-image` commands each use
+one store. With `--domain`, they use the default runtime mode unless you
+specify `--runtime-mode`. Without a domain, specify `--runtime-mode rootful`.
 
-Removing an image normally fails while containers in that store use it.
-Forced image deletion removes dependent runtime containers first and cleans up
-matching module-managed records, so use `--force` only when that outcome is
-intended.
+### Deleting images and tags
+
+When you select an image for deletion in the web interface, Virtualmin
+checks every visible store. For a tagged image, both the `repository:tag`
+and the local image ID must match. If two stores have different versions
+of `mariadb:11`, deleting one leaves the other intact.
+
+Virtualmin deletes an untagged image only from stores where that image ID
+has no tags. If deletion succeeds in one store and fails in another,
+Virtualmin reports both outcomes.
+
+To delete from just one store, use `delete-container-image`. Pass the
+`repository:tag` or local image ID with `--image`. For an untagged image,
+use its local image ID.
+
+Removing one of several tags keeps the image and its containers, even with
+`--force`. To delete an image in use, specify its ID or last tag with
+`--force`. Podman first removes all containers in that store that use the
+image, including those owned by other domains. Virtualmin removes the
+matching saved container records.
 
 ## Updating container images
 
