@@ -1,49 +1,71 @@
 {{ if eq .RelPermalink "/" }}
-<section class="index-page-intro-container">
-    <div class="index-page-intro-container-inner">
-        <div class="index-page-intro-container-inner-content">
-            <div class="index-page-hero-grid" aria-hidden="true"></div>
-            <a class="index-page-intro-container-inner-content-alien" href="#virtualmin-intro" aria-label="Learn more about Virtualmin"></a>
-            <div class="index-page-hero">
-                <!-- Show the latest Virtualmin core release, excluding plugin releases. -->
-                {{ $changelogPages := where site.RegularPages "Section" "changelog" }}
-                {{ $coreReleases := where $changelogPages "Params.tags" "intersect" (slice "virtualmin-changelog") }}
-                {{ $latest := index (sort $coreReleases "Date" "desc") 0 }}
-                {{ $ver := replaceRE ".*?([0-9]+\\.[0-9]+\\.[0-9]+).*" "$1" $latest.File.BaseFileName }}
-                <a href="{{ $latest.RelPermalink }}" class="index-page-release-pill">
-                    <i class="wm wm-virtualmin-tick" aria-hidden="true"></i>Release {{ $ver }}
+{{- /* The shared head loads Roboto Condensed at 200, 400 and 700; the headline is 600. */ -}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600&display=swap">
+<section class="index-page-intro-container vm-hero" aria-labelledby="vm-title">
+    <div class="vm-stage">
+        <div class="vm-lead">
+            <!-- Show the latest Virtualmin core release, excluding plugin releases. -->
+            {{ $changelogPages := where site.RegularPages "Section" "changelog" }}
+            {{ $coreReleases := where $changelogPages "Params.tags" "intersect" (slice "virtualmin-changelog") }}
+            {{ $latest := index (sort $coreReleases "Date" "desc") 0 }}
+            {{ $ver := replaceRE ".*?([0-9]+\\.[0-9]+\\.[0-9]+).*" "$1" $latest.File.BaseFileName }}
+            <a href="{{ $latest.RelPermalink }}" class="vm-release">
+                <i aria-hidden="true"></i>
+                <strong>Virtualmin {{ $ver }}</strong>
+                <span>Latest release</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+            <h1 id="vm-title">
+                {{ .Site.Params.index.slogan | replaceRE "^(\\S+\\s+\\S+\\s+\\S+)\\s+(.+)$" "<span>$1</span> <span>$2</span>" | safeHTML }}
+            </h1>
+            <p>{{ .Site.Params.index.subSlogan }}</p>
+            <div class="vm-actions">
+                {{ range .Site.Params.index.buttons }}
+                <a href="{{ .url }}" class="vm-{{ if eq .class "danger" }}primary{{ else }}ghost{{ end }}">
+                    {{ .text }}
+                    {{ with .badge }}<em>{{ . }}</em>{{ end }}
+                    {{ if .arrow }}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>{{ end }}
                 </a>
-                <div class="index-page-content-slogan">
-                    <h1 class="index-page-content-slogan-main">
-                        {{ .Site.Params.index.slogan | replaceRE "^(\\S+\\s+\\S+\\s+\\S+)\\s+(.+)$" "<span class=\"index-page-slogan-part\">$1</span> <span class=\"index-page-slogan-part\">$2</span>" | safeHTML }}
-                    </h1>
-                    <span class="index-page-content-slogan-sub">
-                        {{ .Site.Params.index.subSlogan }}
-                    </span>
-                </div>
-                {{- with .Site.Params.index.buttons }}
-                <span class="index-page-content-button">
-                {{- range . }}
-                    <a href="{{ .url }}" class="btn btn-{{ .class }} btn-rounded btn-lg">
-                    {{- .text -}}
-                    {{- with .badge }}<em class="index-page-badge-new">{{ . }}</em>{{ end -}}
-                    {{- if .arrow }}&nbsp;<span class="index-page-btn-arrow" aria-hidden="true">&#8594;</span>{{ end -}}
-                    </a>
-                {{- end }}
-                </span>
-                {{- end }}
-                {{ with .Site.Params.index.stats }}
-                <div class="stats-container">
-                {{ range . }}
-                    <div class="stat-item">
-                        <span class="stat-value">{{ .value }}</span>
-                        <span class="stat-label">{{ .label }}</span>
-                    </div>
-                {{ end }}
-                </div>
                 {{ end }}
             </div>
+            {{ with .Site.Params.index.stats }}
+            <div class="vm-stats">
+                {{ range . }}
+                <div><strong>{{ .value }}</strong><small>{{ .label }}</small></div>
+                {{ end }}
+            </div>
+            {{ end }}
         </div>
+        {{ partial "hero-stacks.html" . }}
+        <!-- Narrow screens have no drawing; the flat robot stands above the navigation instead -->
+        <a class="vm-mascot vm-robot" href="#virtualmin-intro" aria-label="Learn more about Virtualmin"></a>
     </div>
 </section>
+<script>
+    // The drawing leans slightly away from the pointer. Touch screens and
+    // visitors who prefer reduced motion are left alone.
+    (function () {
+        const hero = document.querySelector(".vm-hero");
+        if (!hero || !matchMedia("(hover: hover) and (pointer: fine)").matches ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+        let x = 0.5, y = 0.5, targetX = x, targetY = y, frame = 0;
+        const step = function () {
+            x += (targetX - x) * 0.08;
+            y += (targetY - y) * 0.08;
+            hero.style.setProperty("--vm-x", x.toFixed(4));
+            hero.style.setProperty("--vm-y", y.toFixed(4));
+            frame = Math.abs(targetX - x) + Math.abs(targetY - y) > 0.001 ? requestAnimationFrame(step) : 0;
+        };
+        hero.addEventListener("pointermove", function (e) {
+            const box = hero.getBoundingClientRect();
+            targetX = (e.clientX - box.left) / box.width;
+            targetY = (e.clientY - box.top) / box.height;
+            if (!frame) {
+                frame = requestAnimationFrame(step);
+            }
+        });
+    })();
+</script>
 {{ end }}

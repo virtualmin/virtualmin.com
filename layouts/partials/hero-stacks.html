@@ -1,0 +1,337 @@
+{{- /* Hero drawing: one server carrying three virtual servers, each a stack
+       of the features it uses. Names and counts are examples. */ -}}
+<svg class="vm-scene" viewBox="0 -16 720 660" preserveAspectRatio="xMinYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="vm-deck" x1=".2" y1="0" x2=".8" y2="1">
+            <stop stop-color="#222d7a"/>
+            <stop offset="1" stop-color="#0f1647"/>
+        </linearGradient>
+        <radialGradient id="vm-halo">
+            <stop stop-color="#4f86ff" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#4f86ff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="vm-graphite" x1=".2" y1="0" x2=".65" y2="1">
+            <stop stop-color="#dae0e9"/>
+            <stop offset=".52" stop-color="#acb7c7"/>
+            <stop offset=".88" stop-color="#7b8597"/>
+        </linearGradient>
+        <linearGradient id="vm-rim" x2="0" y2="1">
+            <stop stop-color="#e3ebf9"/>
+            <stop offset="1" stop-color="#909cad"/>
+        </linearGradient>
+        <radialGradient id="vm-fade">
+            <stop offset=".33" stop-color="#fff"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </radialGradient>
+        <mask id="vm-field" maskUnits="userSpaceOnUse" x="-200" y="-140" width="1340" height="900">
+            <ellipse cx="480" cy="310" rx="640" ry="430" fill="url(#vm-fade)"/>
+        </mask>
+        <!-- The Website glass: denser at the top of each face, clearer at the bottom -->
+        <linearGradient id="vm-pane-left" gradientUnits="userSpaceOnUse" x2="0" y2="34" gradientTransform="matrix(1 .5 0 1 0 48)">
+            <stop stop-color="#b0deff" stop-opacity=".56"/>
+            <stop offset="1" stop-color="#b0deff" stop-opacity=".38"/>
+        </linearGradient>
+        <linearGradient id="vm-pane-right" gradientUnits="userSpaceOnUse" x2="0" y2="34" gradientTransform="matrix(1 -.5 0 1 0 48)">
+            <stop stop-color="#89c3f1" stop-opacity=".56"/>
+            <stop offset="1" stop-color="#89c3f1" stop-opacity=".38"/>
+        </linearGradient>
+        <pattern id="vm-grid" width="110" height="55" patternUnits="userSpaceOnUse" patternTransform="translate(30 1)">
+            <path d="M0 0 110 55M0 55 110 0" stroke="#9cb4ff" stroke-opacity=".17" stroke-width=".8"/>
+            <circle cx="55" cy="27.5" r="1.2" fill="#9cb4ff" fill-opacity=".42"/>
+        </pattern>
+        <filter id="vm-blur" x="-20%" y="-60%" width="140%" height="220%">
+            <feGaussianBlur stdDeviation="7"/>
+        </filter>
+        <g id="vm-eye">
+            <circle r="4.4" fill="#659fe6" stroke="#b9d7fa" stroke-width=".55"/>
+            <circle r="2.55" fill="#121925"/>
+            <circle cx="-1.5" cy="-1.65" r="1.25" fill="#edf5ff"/>
+        </g>
+        <g id="vm-arm">
+            <path d="M14-25Q22-25 21-38" fill="none" stroke="#aab5c6" stroke-width="3.6"/>
+            <path d="M16-41A5 4.5 0 0 0 26-41H23Q21-37 19-41Z"/>
+        </g>
+        <g id="vm-boot">
+            <ellipse cx="10" rx="7" ry="1.8" fill="#120f12" opacity=".68"/>
+            <rect x="4" y="-6" width="12" height="6" rx="3" fill="url(#vm-graphite)" stroke="url(#vm-rim)" stroke-width=".65"/>
+        </g>
+        <!-- One feature: a glass slab whose colours come from its vm-c class.
+             Each face is a translucent colour over a dark backing, so the layer
+             below never shows through. The sliver of its top that shows under
+             the next slab reads as a lit edge. -->
+        <path id="vm-top" d="M-88-4-8-44Q0-48 8-44L88-4Q96 0 88 4L8 44Q0 48-8 44L-88 4Q-96 0-88-4Z"/>
+        <path id="vm-left" d="M-92 0Q-92 2-88 4L-8 44Q-4 46 0 46V80Q-4 80-8 78L-88 38Q-92 36-92 34Z"/>
+        <path id="vm-right" d="M92 0Q92 2 88 4L8 44Q4 46 0 46V80Q4 80 8 78L88 38Q92 36 92 34Z"/>
+        <g id="vm-slab">
+            <use href="#vm-top" style="fill: var(--t)"/>
+            <use href="#vm-left" style="fill: var(--back)"/>
+            <use href="#vm-left" style="fill: var(--l); fill-opacity: var(--glass)"/>
+            <use href="#vm-right" style="fill: var(--back)"/>
+            <use href="#vm-right" style="fill: var(--r); fill-opacity: var(--glass)"/>
+            <g transform="matrix(1 -.5 0 1 0 48)">
+                <path d="M30 17H58" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="78" cy="11" r="2" fill="#86f7b8"/>
+            </g>
+        </g>
+        <!-- The Website layer: clear glass without a backing, so the server shows
+             through. Seen through its side faces are the pad it stands on and
+             its own far bottom edges, which reach the faces only near the outer
+             corners; the left one leaves a gap for the icon. Fine lines along
+             the front and bottom edges finish it. -->
+        <g id="vm-pane">
+            <use href="#vm-top" fill="#e2eeff" fill-opacity=".9"/>
+            <g fill="none" stroke-linecap="round">
+                <path d="M-92 24.3-69.7 13.2M92 24.3 69.7 13.2" stroke="#7fa4ff" stroke-opacity=".6" stroke-width=".9"/>
+                <path d="M-92 34Q-92 32-88 30L-84.5 28.2M-65.5 18.8-62 17M92 34Q92 32 88 30L62 17" stroke="#d8efff" stroke-opacity=".6" stroke-width=".9"/>
+            </g>
+            <use href="#vm-left" fill="url(#vm-pane-left)"/>
+            <use href="#vm-right" fill="url(#vm-pane-right)"/>
+            <g fill="none" stroke="#e2f3ff" stroke-linecap="round">
+                <path d="M0 47V79.5" stroke-opacity=".5" stroke-width=".9"/>
+                <path d="M-92 34Q-92 36-88 38L-8 78Q-4 80 0 80 4 80 8 78L88 38Q92 36 92 34" stroke-opacity=".42" stroke-width=".9"/>
+            </g>
+            <g transform="matrix(1 -.5 0 1 0 48)">
+                <path d="M30 17H58" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="78" cy="11" r="2" fill="#86f7b8"/>
+            </g>
+        </g>
+        <!-- The lid of a stack, with a recess for its icon. -->
+        <g id="vm-lid">
+            <use href="#vm-top" transform="scale(.95)" style="fill: var(--back)"/>
+            <use href="#vm-top" transform="scale(.95)" style="fill: var(--l); fill-opacity: var(--glass)"/>
+            <path d="M-52-2-6-25Q0-28 6-25L52-2Q58 0 52 2L6 25Q0 28-6 25L-52 2Q-58 0-52-2Z" fill="#070b26" fill-opacity=".55" stroke="#fff" stroke-opacity=".28"/>
+        </g>
+        <g id="vm-i-web"><circle r="6"/><ellipse rx="2.7" ry="6"/><path d="M-6 0H6"/></g>
+        <g id="vm-i-lock"><rect x="-4.5" y="-.8" width="9" height="7" rx="1.6"/><path d="M-2.8-.8V-3a2.8 2.8 0 0 1 5.6 0V-.8"/></g>
+        <g id="vm-i-backup"><path d="M-5.6-2.6A6.2 6.2 0 1 1-6.2 0"/><path d="M-6.4-5.9v3.4H-3"/><path d="M0-3.2V0l2.4 1.6"/></g>
+        <g id="vm-i-mail"><rect x="-6" y="-4.5" width="12" height="9" rx="1.5"/><path d="M-5.2-3.4 0 .8 5.2-3.4"/></g>
+        <g id="vm-i-db"><ellipse cy="-4" rx="5.4" ry="2.2"/><path d="M-5.4-4V4a5.4 2.2 0 0 0 10.8 0V-4M-5.4 0a5.4 2.2 0 0 0 10.8 0"/></g>
+        <g id="vm-i-dns"><rect x="-2.3" y="-6.2" width="4.6" height="3.9" rx="1"/><rect x="-6.9" y="2.3" width="4.6" height="3.9" rx="1"/><rect x="2.3" y="2.3" width="4.6" height="3.9" rx="1"/><path d="M0-2.3V0M-4.6 2.3V0H4.6V2.3"/></g>
+        <g id="vm-i-wp"><circle r="6"/><path d="M-3.6-2-1.8 3 0-1.2 1.8 3 3.6-2"/></g>
+        <g id="vm-i-podman"><path d="M0-6.2 5.4-3.1V3.1L0 6.2-5.4 3.1V-3.1ZM-5.4-3.1 0 0 5.4-3.1M0 0V6.2"/></g>
+        <g id="vm-i-sliders"><path d="M-6.5-4.5H-.6M3-4.5H6.5M-6.5 0H-3.9M-.3 0H6.5M-6.5 4.5H.9M4.5 4.5h2"/><circle cx="1.2" cy="-4.5" r="1.8"/><circle cx="-2.1" r="1.8"/><circle cx="2.7" cy="4.5" r="1.8"/></g>
+        <g id="vm-i-user-check"><circle cx="-1.8" cy="-3.2" r="2.8"/><path d="M-6.8 5.8C-6.8 2.7-4.6 1.4-1.8 1.4S3.2 2.7 3.2 5.8M3-.9 4.6.7 7.2-2.6"/></g>
+        <g id="vm-i-bolt"><path d="M1.2-6.8-5 1H-.4L-1.2 6.8 5-1H.4Z"/></g>
+        <g id="vm-i-puzzle"><path d="M-6-3.4H-3a2 2 0 1 1 3.4 0H3.4V-.4a2 2 0 1 1 0 3.4V6H.4a2 2 0 1 0-3.4 0H-6V3a2 2 0 1 0 0-3.4Z"/></g>
+        <g id="vm-i-terminal"><rect x="-6.5" y="-5.3" width="13" height="10.6" rx="1.6"/><path d="M-3.6-2.1-1.4 0-3.6 2.1M.4 2.2H3.6"/></g>
+        <g id="vm-i-headset"><path d="M-6 .9V-.2a6 6 0 0 1 12 0V.9"/><rect x="-6.4" y=".7" width="2.9" height="4.6" rx="1.2"/><rect x="3.5" y=".7" width="2.9" height="4.6" rx="1.2"/><path d="M5.2 5.3C5.2 6.7 3.4 7 .8 7"/></g>
+        <!-- The WP Workbench logo: a solid shape, so it takes the accent colour as its fill -->
+        <path id="vm-i-workbench" transform="scale(.065) translate(-99.6 -103)" style="fill: var(--vm-accent); stroke: none" d="M78.279,135.458l0,-122.918l35.563,0l0,120.032c0,6.225 2.119,11.404 6.357,15.535c4.237,4.131 9.277,6.197 15.118,6.197c14.088,-0 21.131,-8.659 21.131,-25.976l0,-115.788l35.735,0l-0,122.409c-0.573,14.94 -6.128,27.617 -16.665,38.03c-11.109,11.092 -24.51,16.638 -40.201,16.638c-15.806,0 -28.805,-5.433 -38.999,-16.298c-10.422,10.865 -23.479,16.298 -39.17,16.298c-15.806,0 -29.263,-5.546 -40.373,-16.638c-10.537,-10.413 -16.035,-23.09 -16.493,-38.03l0,-122.409l35.563,0l-0,115.788c-0,17.317 7.101,25.976 21.303,25.976c5.841,-0 10.881,-2.038 15.118,-6.112c3.551,-3.509 5.555,-7.754 6.013,-12.734Z"/>
+    </defs>
+
+    <!-- Floor grid in the drawing's own perspective. It reaches furthest up and
+         to the right and fades out towards the text. The server's edges lie on
+         its lines. -->
+    <g mask="url(#vm-field)">
+        <rect x="-200" y="-140" width="1340" height="900" fill="url(#vm-grid)"/>
+        <path d="M30 441 250 551M690 441 525 523.5" fill="none" stroke="#7fa4ff" stroke-opacity=".3"/>
+    </g>
+
+    <!-- The server everything runs on, with the Virtualmin mark on its deck. -->
+    <g transform="translate(360 386)">
+        <ellipse cy="85" rx="400" ry="205" fill="url(#vm-halo)" opacity=".55"/>
+        <path d="M-322 34Q-322 38-314 42L-16 191Q0 199 16 191L314 42Q322 38 322 34" fill="none" stroke="#3f74ff" stroke-width="7" filter="url(#vm-blur)"/>
+        <path d="M-322 0Q-322 4-314 8L-16 157Q-8 161 0 161V195Q-8 195-16 191L-314 42Q-322 38-322 34Z" fill="#0d1440"/>
+        <path d="M322 0Q322 4 314 8L16 157Q8 161 0 161V195Q8 195 16 191L314 42Q322 38 322 34Z" fill="#080d2e"/>
+        <path d="M-314-8-16-157Q0-165 16-157L314-8Q330 0 314 8L16 157Q0 165-16 157L-314 8Q-330 0-314-8Z" fill="url(#vm-deck)"/>
+        <g fill="none" stroke-linecap="round">
+            <path d="M-322 0Q-322 4-314 8L-16 157Q0 165 16 157L314 8Q322 4 322 0" stroke="#8fb0ff" stroke-width="1.4"/>
+            <path d="M-322 34Q-322 38-314 42L-16 191Q0 199 16 191L314 42Q322 38 322 34" stroke="#5a8bff" stroke-width="1.6"/>
+        </g>
+        <g transform="matrix(1 .5 0 1 -322 4)">
+            <path d="M30 10H140M30 17H140M30 24H140" stroke="#04071a" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="260" cy="17" r="2" fill="#4ade80"/>
+            <circle cx="274" cy="17" r="2" fill="#4ade80"/>
+            <circle cx="288" cy="17" r="2" fill="#7fb2ff"/>
+        </g>
+        <g transform="matrix(1 -.5 0 1 0 165)">
+            <rect x="32" y="11.5" width="26" height="11" rx="5.5" fill="#04071a" stroke="#9cc3ff" stroke-opacity=".7"/>
+            <rect x="66" y="11.5" width="26" height="11" rx="5.5" fill="#04071a" stroke="#9cc3ff" stroke-opacity=".7"/>
+            <path d="M182 10H292M182 17H292M182 24H292" stroke="#04071a" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+        <ellipse class="vm-logo-halo" cy="100" rx="110" ry="55" fill="url(#vm-halo)"/>
+        <image href="/images/logos/virtualmin-product-logo-light.svg" x="-58" y="-58" width="116" height="116" transform="matrix(.72 .36 -.72 .36 0 100)"/>
+    </g>
+
+    <!-- Where each stack stands on the deck. -->
+    <g transform="translate(384 311)">
+        <use href="#vm-top" transform="scale(1.1)" fill="#04071a" fill-opacity=".55"/>
+        <use href="#vm-top" transform="scale(1.16)" fill="none" stroke="#7fa4ff" stroke-opacity=".28"/>
+    </g>
+    <g transform="translate(195 404)">
+        <use href="#vm-top" transform="scale(1.1)" fill="#04071a" fill-opacity=".55"/>
+        <use href="#vm-top" transform="scale(1.16)" fill="none" stroke="#7fa4ff" stroke-opacity=".28"/>
+    </g>
+    <g transform="translate(525 404)">
+        <use href="#vm-top" transform="scale(1.1)" fill="#04071a" fill-opacity=".55"/>
+        <use href="#vm-top" transform="scale(1.16)" fill="none" stroke="#7fa4ff" stroke-opacity=".28"/>
+    </g>
+
+    <!-- domain.tld -->
+    <g transform="translate(384 311)">
+        <g class="vm-layer" transform="translate(0 -34)">
+            <use href="#vm-pane"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-web" x="17" y="17"/>
+                <text x="28.5" y="21.2">Website</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-pink" transform="translate(0 -72)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-db" x="17" y="17"/>
+                <text x="28.5" y="21.2">Database</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-amber" transform="translate(0 -110)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-dns" x="17" y="17"/>
+                <text x="28.5" y="21.2">DNS</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-slate" transform="translate(0 -148)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-backup" x="17" y="17"/>
+                <text x="28.5" y="21.2">Backups</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-green" transform="translate(0 -186)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-lock" x="17" y="17"/>
+                <text x="28.5" y="21.2">SSL</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-cyan" transform="translate(0 -224)">
+            <use href="#vm-slab"/>
+            <use href="#vm-lid"/>
+            <use class="vm-icon" href="#vm-i-mail" transform="matrix(1.7 .85 -1.7 .85 0 0)" stroke-width="1"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-mail" x="17" y="17"/>
+                <text x="28.5" y="21.2">Mail</text>
+            </g>
+        </g>
+    </g>
+
+    <!-- shop.domain.tld -->
+    <g transform="translate(195 404)">
+        <g class="vm-layer" transform="translate(0 -34)">
+            <use href="#vm-pane"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-web" x="17" y="17"/>
+                <text x="28.5" y="21.2">Website</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-pink" transform="translate(0 -72)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-db" x="17" y="17"/>
+                <text x="28.5" y="21.2">Database</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-green" transform="translate(0 -110)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-lock" x="17" y="17"/>
+                <text x="28.5" y="21.2">SSL</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-blue" transform="translate(0 -148)">
+            <use href="#vm-slab"/>
+            <use href="#vm-lid"/>
+            <use class="vm-icon" href="#vm-i-wp" transform="matrix(1.7 .85 -1.7 .85 0 0)" stroke-width="1"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-wp" x="17" y="17"/>
+                <text x="28.5" y="21.2">WordPress</text>
+            </g>
+        </g>
+    </g>
+
+    <!-- app.domain.tld -->
+    <g transform="translate(525 404)">
+        <g class="vm-layer" transform="translate(0 -34)">
+            <use href="#vm-pane"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-web" x="17" y="17"/>
+                <text x="28.5" y="21.2">Website</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-green" transform="translate(0 -72)">
+            <use href="#vm-slab"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-lock" x="17" y="17"/>
+                <text x="28.5" y="21.2">SSL</text>
+            </g>
+        </g>
+        <g class="vm-layer vm-c-plum" transform="translate(0 -110)">
+            <use href="#vm-slab"/>
+            <use href="#vm-lid"/>
+            <use class="vm-icon" href="#vm-i-podman" transform="matrix(1.7 .85 -1.7 .85 0 0)" stroke-width="1"/>
+            <g transform="matrix(1 .5 0 1 -92 2)">
+                <use class="vm-icon" href="#vm-i-podman" x="17" y="17"/>
+                <text x="28.5" y="21.2">Podman</text>
+            </g>
+        </g>
+    </g>
+
+    <!-- The mascot stands on the deck just behind the Virtualmin mark, between
+         the two front stacks, and links to the introduction. -->
+    <a class="vm-mascot" href="#virtualmin-intro" aria-label="Learn more about Virtualmin" transform="translate(360 432) scale(1.54)">
+        <rect x="-30" y="-60" width="60" height="70" fill="transparent"/>
+        <ellipse cy="1" rx="19" ry="7" fill="#050812" opacity=".35"/>
+        <path d="M-7-15V-3M7-15V-3" stroke="#959eae" stroke-width="5.5"/>
+        <use href="#vm-boot"/>
+        <use href="#vm-boot" transform="scale(-1 1)"/>
+        <g fill="url(#vm-graphite)" stroke="url(#vm-rim)" stroke-width=".75">
+            <use href="#vm-arm"/>
+            <g class="vm-wave">
+                <use href="#vm-arm" transform="scale(-1 1)"/>
+            </g>
+            <path d="M-9-52-3-41H3L9-52" fill="none" stroke="#aab5c6" stroke-width="2.6"/>
+            <circle cx="-9" cy="-52" r="3.5"/>
+            <circle cx="9" cy="-52" r="3.5"/>
+            <rect x="-5" y="-44" width="10" height="7" rx="3"/>
+            <rect x="-13" y="-23" width="26" height="5" fill="#161b24" stroke="none"/>
+            <path d="M-15-22C-18-33-10-40 0-40S18-33 15-22Z"/>
+            <path d="M-15-19H15C9-8-9-8-15-19Z"/>
+            <g class="vm-eyes" stroke="none">
+                <use href="#vm-eye" x="-5.5" y="-29"/>
+                <use href="#vm-eye" x="5.5" y="-29"/>
+            </g>
+        </g>
+    </a>
+
+    <!-- Domain names and the summary. Plain drawing units, because Safari
+         misplaces text set in em when the page is enlarged. -->
+    <path d="M384 23V40M176 183V215M524 227V244" fill="none" stroke="#9cc3ff" stroke-opacity=".55" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <g class="vm-chip" transform="translate(384 8)">
+        <g>
+            <rect x="-62" y="-14.95" width="124" height="29.9" rx="14.95"/>
+            <use class="vm-padlock" href="#vm-i-lock" x="-45.75" y="-.52"/>
+            <text x="-32.1" y="4.42">domain.tld</text>
+        </g>
+    </g>
+    <g class="vm-chip" transform="translate(80 168)">
+        <g>
+            <rect y="-14.95" width="165" height="29.9" rx="14.95"/>
+            <use class="vm-padlock" href="#vm-i-lock" x="16.25" y="-.52"/>
+            <text x="29.9" y="4.42">shop.domain.tld</text>
+        </g>
+    </g>
+    <g class="vm-chip" transform="translate(500 212)">
+        <g>
+            <rect y="-14.95" width="156.5" height="29.9" rx="14.95"/>
+            <use class="vm-padlock" href="#vm-i-lock" x="16.25" y="-.52"/>
+            <text x="29.9" y="4.42">app.domain.tld</text>
+        </g>
+    </g>
+    <g class="vm-chip vm-total" transform="translate(360 622)">
+        <g>
+            <rect x="-185.22" y="-14.49" width="370.44" height="28.98" rx="14.49"/>
+            <circle cx="-170.1" r="3.53" fill="#4ade80"/>
+            <text x="7.56" y="4.28" text-anchor="middle">3 virtual servers<tspan class="vm-bar" dx="8.82">|</tspan><tspan dx="8.82">13 features</tspan><tspan class="vm-bar" dx="8.82">|</tspan><tspan dx="8.82">1 server</tspan></text>
+        </g>
+    </g>
+</svg>
