@@ -1,28 +1,20 @@
 <!-- WHY -->
-<div class="docs-cards-container">
-    <div class="docs-card">
-      <h4 class="docs-title">Flexibility where you need it</h4>
-      <p>Virtualmin is unlike anything else, when it comes to flexibility and power. Designed by system administrators for system administrators, it works with you to configure services and accounts in the way you choose.</p>
+<section class="vm-why" aria-labelledby="built-for-control-speed-and-flexibility">
+    <div class="vm-head">
+        <div>
+            <span class="vm-badge">Why Virtualmin</span>
+            <h2 id="built-for-control-speed-and-flexibility">Built for control, speed, and flexibility</h2>
+            <p>Virtualmin has plenty of competition, both open source and commercial, but it sets out to be the most powerful and flexible web hosting control panel you can run on Linux while staying lean and fast. You get the freedom of real Linux with a clean web interface that makes everyday work quick and effortless.</p>
+        </div>
     </div>
-    <div class="docs-card">
-      <h4 class="docs-title">Ease of use where you want it</h4>
-      <p>Virtualmin isn’t just for hard core system administrators. It scales back the complexity of the user interface based on the privileges of the logged in user, and allows delegation of tasks, based on skill and level of trust.</p>
+    <div class="vm-grid">
+        {{ range .Page.Params.reasons }}
+        <div>
+            <span class="vm-tile" aria-hidden="true"><svg class="vm-icon" viewBox="-8 -8 16 16"><use href="#vm-i-{{ .icon }}"/></svg></span>
+            <h3>{{ .title }}</h3>
+            <p>{{ .text }}</p>
+        </div>
+        {{ end }}
     </div>
-    <div class="docs-card">
-      <h4 class="docs-title">Maximize efficiency</h4>
-      <p>Virtualmin has always been focused on automating away repetitive tasks without impeding your ability to customize. Simplifying complex tasks is a Virtualmin specialty.</p>
-    </div>
-    <div class="docs-card">
-      <h4 class="docs-title">Extensible, scriptable, customizable</h4>
-      <p>Virtualmin was made to be extended, scripted, and customized. With a modular architecture, you can write new modules and themes, drive it from scripts or other programs, and create server templates to suit your needs.</p>
-    </div>
-    <div class="docs-card">
-      <h4 class="docs-title">Command line friendly</h4>
-      <p>With Virtualmin, working from the user interface is not the only way to do it. With complete command line access to nearly all user interface functions, and the ability to configure most services using standard text editors and tools, Virtualmin works your way.</p>
-    </div>
-    <div class="docs-card">
-      <h4 class="docs-title">Professional support</h4>
-      <p>Virtualmin support is provided by the people who build and maintain the software. When you file a support ticket with us, you’ll receive prompt, expert, advice. Tickets are usually answered within 24 hours, and every member of our staff has years of experience.</p>
-    </div>
-</div>
+</section>
 <!-- END WHY -->

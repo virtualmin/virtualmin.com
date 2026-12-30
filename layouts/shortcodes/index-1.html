@@ -1,97 +1,30 @@
 <!-- FEATURES -->
-<section>
-  <div class="docs-cards-container-links docs-cards-container-links-icon-large">
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-web"></span></span>
-      <span class="text">
-        <span class="inner-text">Powerful and flexible domain accounts, allowing users to manage their websites</span>
-      </span>
+<section class="vm-features" aria-labelledby="virtualmin-features">
+    <div class="vm-head">
+        <div>
+            <span class="vm-badge">What’s inside</span>
+            <h2 id="virtualmin-features">Virtualmin features</h2>
+            <p>Virtualmin gives you one place to manage websites, mail, databases, DNS, backups, and WordPress on your Linux servers. Built on Webmin, it adds hosting-focused tools for everyday operations, including automation, reseller and user management, and integration with popular cloud services.</p>
+        </div>
+        <a class="vm-pill" href="/docs/">Browse the docs
+            <svg class="vm-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
     </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-dns"></span></span>
-      <span class="text">
-        <span class="inner-text">Manage DNS locally or integrate with external services like Cloudflare, Google Cloud DNS,
-          Amazon Route 53</span>
-      </span>
+    <div class="vm-grid">
+        {{ range .Page.Params.features }}
+        <div>
+            <i class="vm-tile wm wm-{{ .icon }}" aria-hidden="true"></i>
+            <h3>{{ .title }}</h3>
+            <p>{{ .text }}</p>
+        </div>
+        {{ end }}
     </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-mail"></span></span>
-      <span class="text">
-        <span class="inner-text">Manage mailboxes with spam/antivirus protection, forwarders, auto-responders, and
-          aliases, including Amazon SES support</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-database"></span></span>
-      <span class="text">
-        <span class="inner-text">Database management with data export, import, and delegated control for users</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-users"></span></span>
-      <span class="text">
-        <span class="inner-text">Delegate management with domain owner and reseller accounts for fine-grained access
-          control</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-key"></span></span>
-      <span class="text">
-        <span class="inner-text">Enhanced security with two-factor authentication, brute force protection, and many other
-          security features</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-file-signature"></span></span>
-      <span class="text">
-        <span class="inner-text">Log handling, service monitoring, updates alerts, and detailed statistics</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-save"></span></span>
-      <span class="text">
-        <span class="inner-text">Streamlined backup, migration, and cloud storage integration with Dropbox, Google Drive,
-          and Amazon S3</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-update"></span></span>
-      <span class="text">
-        <span class="inner-text">Easily installable web applications, such as WordPress, Joomla, Drupal, phpBB, phpMyAdmin
-          and many others</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-terminal"></span></span>
-      <span class="text">
-        <span class="inner-text">Manage your server in your browser with an interactive terminal that feels like SSH</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-security"></span></span>
-      <span class="text">
-        <span class="inner-text">Integrate with FirewallD and Fail2ban for strong, automated server protection</span>
-      </span>
-    </div>
-    <div class="docs-card-links docs-card-links-icon">
-      <span class="icon"><span class="wm wm-fw wm-certificate"></span></span>
-      <span class="text">
-        <span class="inner-text">Request and renew free SSL certificates automatically using Let's Encrypt and similar providers to secure websites, mail, and other services</span>
-      </span>
-    </div>
-  </div>
 </section>
 <!-- END FEATURES -->
 
 <!-- TESTIMONY -->
-<section class="index-page-intro-separator-block index-page-intro-block-testimony">
-  <span class="index-page-intro-block-testimony-text">
-    <i class="wm wm-fw wm-quote-right wm-2x"></i>
-    <p>
-      <span>
-        The strength of Virtualmin is how it works with your OS, using the standard packages your Linux system already provides instead of building its own stack. This keeps servers lean and predictable and makes it easy to move from panels like Plesk, cPanel, or DirectAdmin without disrupting your data or backups.
-      </span>
-    </p>
-  </span>
-</section>
+<figure class="vm-quote">
+    <i class="wm wm-quote-right" aria-hidden="true"></i>
+    <blockquote>The strength of Virtualmin is how it works with your OS, using the standard packages your Linux system already provides instead of building its own stack. This keeps servers lean and predictable and makes it easy to move from panels like Plesk, cPanel, or DirectAdmin without disrupting your data or backups.</blockquote>
+</figure>
 <!-- END TESTIMONY -->

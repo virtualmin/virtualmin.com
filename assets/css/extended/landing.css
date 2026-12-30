@@ -1131,3 +1131,320 @@ html:not(.chocolat-fullscreen).page-index .chocolat-drop :is(.chocolat-wrapper, 
         gap: 9px;
     }
 }
+
+/* Section header: badge, heading and summary on the left, a link on the right */
+.vm-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+
+.vm-head > div {
+    max-width: 62ch;
+}
+
+.page-index .vm-head h2 {
+    margin-bottom: 12px;
+}
+
+/* Calls to action are outlined pills in the accent colour */
+.page-index .post-content a.vm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding-inline: var(--vm-button-pad);
+    border: 1px solid var(--vm-accent);
+    border-color: color-mix(in srgb, var(--vm-accent) 45%, transparent);
+    border-radius: 99px;
+    box-shadow: none;
+    color: var(--vm-accent);
+    font-size: var(--vm-button-font);
+    font-weight: 500;
+    transition: background-color .18s, border-color .18s;
+}
+
+.page-index .post-content a.vm-pill:is(:hover, :focus-visible) {
+    border-color: var(--vm-accent);
+    background-color: color-mix(in srgb, var(--vm-accent) 10%, transparent);
+}
+
+.vm-arrow {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Panel of cells separated by hairlines */
+.vm-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--vm-columns, 3), minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 28px;
+    overflow: hidden;
+    border: 1px solid var(--vm-line);
+    border-radius: 18px;
+    background: var(--vm-line);
+    box-shadow: 0 1px 2px #1118270f, 0 26px 50px -30px #11182738;
+}
+
+.dark .vm-grid {
+    box-shadow: inset 0 1px 0 #ffffff0d, 0 30px 60px -32px #000;
+}
+
+/* The icon shares a row with the title */
+.vm-grid > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: start;
+    gap: 8px 12px;
+    padding: 24px;
+    background: var(--vm-surface);
+}
+
+.page-index .post-content .vm-grid h3 {
+    margin: 0;
+}
+
+.page-index .post-content .vm-grid p {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Compact feature cards */
+.vm-features {
+    --vm-columns: 4;
+}
+
+@media (min-width: 961px) {
+    .page-index .post-content .vm-features .vm-grid p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+/* Icons sit in tinted tiles */
+.vm-tile {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--vm-line);
+    border-color: color-mix(in srgb, var(--vm-accent) 24%, transparent);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--vm-accent) 9%, transparent);
+    color: var(--vm-accent);
+    font-size: 16px;
+}
+
+.vm-tile .vm-icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+}
+
+/* Quotation between the two sections, and the short Cloudmin note */
+.vm-quote,
+.vm-cloudmin {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(16px, 2vw, 28px);
+    margin-inline: 0;
+    padding: 28px 24px;
+    border: 1px solid var(--vm-line);
+    border-radius: 18px;
+    background: var(--vm-surface);
+}
+
+.vm-cloudmin {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+.vm-cloudmin .vm-tile {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    font-size: 32px;
+}
+
+/* The logo sits a little high in the icon font, and the letters sit a little
+   high in their lines. These offsets put both on the middle of the tile. */
+.vm-cloudmin .vm-tile::before {
+    position: relative;
+    top: .08em;
+    left: 1px;
+}
+
+@media (min-width: 661px) {
+    .vm-cloudmin > div {
+        position: relative;
+        top: 2px;
+    }
+}
+
+/* Cloudmin's own orange marks its icon and button */
+.vm-cloudmin {
+    --vm-accent: #c95014;
+}
+
+.dark .vm-cloudmin {
+    --vm-accent: #ff994f;
+}
+
+.page-index .post-content .vm-cloudmin h2 {
+    margin-bottom: 6px;
+    font-size: clamp(1.5rem, 2vw, 1.75rem);
+}
+
+.vm-quote {
+    column-gap: 20px;
+}
+
+.vm-quote i {
+    color: var(--vm-accent);
+    font-size: 24px;
+}
+
+.page-index .post-content .vm-quote blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--vm-ink);
+    font-size: 18px;
+    line-height: 1.55;
+}
+
+/* Closing block around the Pro button: a soft plate that follows the theme,
+   with a faint glow on the right and the hero's grid */
+.vm-pro {
+    --vm-pro-from: #eceff5;
+    --vm-pro-to: #e4e8f0;
+    --vm-pro-line: #d5dae4;
+    --vm-pro-glow: 11, 70, 201;
+    --vm-pro-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cpath d='M0 0 96 48M0 48 96 0' stroke='%235f7599' stroke-opacity='.28' stroke-width='.8'/%3E%3Ccircle cx='48' cy='24' r='1.2' fill='%235f7599' opacity='.5'/%3E%3C/svg%3E");
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(24px, 5vw, 64px);
+    padding: 28px 24px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 52% 95% at 78% 50%, rgba(var(--vm-pro-glow), .1) 0%, rgba(var(--vm-pro-glow), .055) 38%, rgba(var(--vm-pro-glow), .02) 70%, rgba(var(--vm-pro-glow), 0) 100%),
+        linear-gradient(var(--vm-pro-from), var(--vm-pro-to));
+    border-radius: 18px;
+    box-shadow: inset 0 0 0 1px var(--vm-pro-line);
+}
+
+.dark .vm-pro {
+    --vm-pro-from: #2b2f37;
+    --vm-pro-to: #24272d;
+    --vm-pro-line: #3d424b;
+    --vm-pro-glow: 138, 180, 255;
+    --vm-pro-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='48'%3E%3Cpath d='M0 0 96 48M0 48 96 0' stroke='%23a4b6d1' stroke-opacity='.17' stroke-width='.8'/%3E%3Ccircle cx='48' cy='24' r='1.2' fill='%2372839c' opacity='.54'/%3E%3C/svg%3E");
+}
+
+/* The isometric grid from the hero drawing, fading out towards the text */
+.vm-pro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--vm-pro-grid);
+    -webkit-mask-image: radial-gradient(ellipse 75% 130% at 82% 50%, #000 20%, transparent 100%);
+    mask-image: radial-gradient(ellipse 75% 130% at 82% 50%, #000 20%, transparent 100%);
+    pointer-events: none;
+}
+
+.vm-pro > * {
+    position: relative;
+}
+
+.page-index .post-content .vm-pro h2 {
+    max-width: 22ch;
+    margin: 0;
+    color: var(--vm-ink);
+    font-size: clamp(1.6rem, 2.15vw, 1.875rem);
+    text-wrap: balance;
+}
+
+/* The same pill as the main button in the hero */
+.page-index .post-content .vm-pro a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding-inline: var(--vm-button-pad);
+    border-radius: 99px;
+    background: #e5122e;
+    box-shadow: 0 10px 28px -10px rgba(229, 18, 46, 0.55);
+    color: #fff;
+    font-size: var(--vm-button-font);
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color .18s;
+}
+
+.page-index .post-content .vm-pro a:hover {
+    background: #f31f3b;
+}
+
+@media (max-width: 1200px) {
+    .vm-features {
+        --vm-columns: 3;
+    }
+}
+
+@media (max-width: 960px) {
+    .vm-pro {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    /* The button keeps its own width under the heading */
+    .vm-pro {
+        justify-items: start;
+    }
+
+    .vm-features,
+    .vm-why {
+        --vm-columns: 2;
+    }
+
+    .page-index .post-content .vm-grid p {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 660px) {
+    /* The shared layout sets a 375px minimum page width. */
+    .vm-story,
+    .vm-head,
+    .vm-grid,
+    .vm-quote,
+    .vm-cloudmin,
+    .vm-pro {
+        max-width: calc(100vw - 2 * var(--gap));
+    }
+
+    .vm-features,
+    .vm-why {
+        --vm-columns: 1;
+    }
+
+    .vm-quote,
+    .vm-cloudmin {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+    }
+}
