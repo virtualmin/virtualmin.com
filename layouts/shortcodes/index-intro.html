@@ -1,0 +1,38 @@
+<!-- INTRO -->
+{{- /* The feature icons are defined in the hero drawing (hero-stacks.html), and
+       each feature has the colour it has there. */ -}}
+{{- $features := slice
+    (dict "name" "Website" "icon" "web" "colour" "steel" "detail" "https://domain.tld")
+    (dict "name" "Mail" "icon" "mail" "colour" "cyan" "detail" "@domain.tld")
+    (dict "name" "DNS" "icon" "dns" "colour" "amber" "detail" "A, MX, TXT")
+    (dict "name" "SSL certificate" "icon" "lock" "colour" "green" "detail" "Let’s Encrypt")
+    (dict "name" "Database" "icon" "db" "colour" "pink" "detail" "MariaDB")
+}}
+<div class="vm-story" id="virtualmin-intro">
+    <div class="vm-story-head">
+        <span class="vm-badge">Virtualmin in action</span>
+        <h2>A new domain takes one step</h2>
+        <p>Enter the domain name, and Virtualmin creates its website, mail, DNS, SSL certificate and database. You can upload your site and add mailboxes right away.</p>
+    </div>
+    <figure class="vm-flow" role="img" aria-label="Entering domain.tld creates its website, mail, DNS, SSL certificate and database.">
+        <div class="vm-flow-body">
+            <div class="vm-flow-title">Create Virtual Server <em>Example</em></div>
+            <div class="vm-flow-field"><span>Domain name</span>domain.tld</div>
+            <div class="vm-flow-list">
+                {{- range $features }}
+                <div class="vm-c-{{ .colour }}">
+                    <svg class="vm-icon" viewBox="-8 -8 16 16"><use href="#vm-i-{{ .icon }}"/></svg>
+                    {{ .name }} <span>{{ .detail }}</span>
+                </div>
+                {{- end }}
+            </div>
+        </div>
+    </figure>
+    <ul class="vm-extras">
+        <li><svg class="vm-icon" aria-hidden="true" viewBox="-8 -8 16 16"><path d="M-6.2-2.6H5.4M2.4-5.6l3 3-3 3M6.2 2.9H-5.4M-2.4 5.9l-3-3 3-3"/></svg> Migrate from cPanel, Plesk or DirectAdmin</li>
+        <li><svg class="vm-icon" aria-hidden="true" viewBox="-8 -8 16 16"><use href="#vm-i-workbench"/></svg> WP Workbench for WordPress sites <em>Pro</em></li>
+        <li><svg class="vm-icon" aria-hidden="true" viewBox="-8 -8 16 16"><use href="#vm-i-podman"/></svg> Podman containers per domain <em>Pro</em></li>
+    </ul>
+    <p class="vm-facts">Runs on Debian, Ubuntu, AlmaLinux, Rocky Linux and RHEL. Choose the free, open-source GPL edition or Virtualmin Pro.</p>
+</div>
+<!-- END INTRO -->
